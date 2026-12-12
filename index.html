@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SRDP Versi 6 | Sistem Rekod Disiplin Pengawas</title>
+<title>SRDM | Sistem Disiplin Merit-Demerit</title>
 <style>
 :root{--navy:#172554;--blue:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--yellow:#d6a000;--orange:#e87524;--red:#dc4545}
 *{box-sizing:border-box}
@@ -39,15 +39,20 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 </style>
 </head>
 <body>
-<header><h1>SRDP</h1><p>Sistem Rekod Disiplin Pengawas · Prototaip Versi 6</p></header>
+<header><h1>SRDM</h1><p>Sistem Disiplin Merit-Demerit Pengawas Sekolah · Prototaip</p></header>
 <main>
-<div class="notice"><b>Nota penggunaan:</b> Prototaip ujian sahaja. Data disimpan pada pelayar/peranti ini dan tidak disegerakkan dengan peranti Exco lain. Gunakan nama contoh sahaja sehingga sistem diluluskan dan dilindungi oleh pihak sekolah.</div>
+<div class="card" id="authCard">
+ <h2>Akses Exco</h2>
+ <p class="muted" id="authStatus">Sila log masuk menggunakan akaun Google yang telah dibenarkan.</p>
+ <div class="actions"><button class="primary" id="googleSignIn">Log masuk dengan Google</button><button class="secondary" id="googleSignOut" hidden>Log keluar</button></div>
+</div>
+<div id="appArea" hidden>
+<div class="notice"><b>Nota penggunaan:</b> Prototaip ujian sahaja. Data disimpan dalam Firebase dan boleh disegerakkan antara peranti yang log masuk dengan akaun dibenarkan. Gunakan nama contoh sahaja sehingga sistem diluluskan, disemak dan diuruskan oleh pihak sekolah.</div><b>Nota penggunaan:</b> Prototaip ujian sahaja. Data disimpan pada pelayar/peranti ini dan tidak disegerakkan dengan peranti Exco lain. Gunakan nama contoh sahaja sehingga sistem diluluskan dan dilindungi oleh pihak sekolah.</div>
 <nav>
 <button class="tab active" data-tab="dashboard">Dashboard</button>
 <button class="tab" data-tab="add">Rekod Kesalahan</button>
 <button class="tab" data-tab="daily">Laporan Harian</button>
 <button class="tab" data-tab="students">Status Murid</button>
-<button class="tab" data-tab="history">Sejarah Kesalahan</button>
 <button class="tab" data-tab="settings">Kategori Kesalahan</button>
 </nav>
 <section id="dashboard" class="panel active">
@@ -94,13 +99,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 <div id="studentTable"></div>
 </div>
 </section>
-<section id="history" class="panel">
-<div class="card"><h2>Sejarah Kesalahan Murid</h2>
-<p class="muted">Cari nama murid untuk melihat semua rekod kesalahannya sepanjang tahun ini.</p>
-<div class="field" style="margin-bottom:12px"><label for="historySearch">Cari nama murid</label><input id="historySearch" placeholder="Taip nama murid"></div>
-<div id="historyResults"></div>
-</div>
-</section>
 <section id="settings" class="panel">
 <div class="card"><h2>Kategori kesalahan</h2><p class="muted">Kod 19.1 dikira berat, 19.2 sederhana, manakala 19.3 dan 19.4 digabungkan sebagai ringan. Sila semak semula nama kategori dengan buku peraturan sekolah.</p>
 <div class="row"><div class="field"><label for="newCategory">Nama kategori baharu</label><input id="newCategory" placeholder="Masukkan nama kategori"></div><div class="field"><label for="newLevel">Tahap</label><select id="newLevel"><option value="ringan">Ringan</option><option value="sederhana">Sederhana</option><option value="berat">Berat</option></select></div></div>
@@ -109,9 +107,37 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 <div class="card"><h2>Pengurusan data prototaip</h2><p class="muted">Padam semua rekod dan kategori tersuai daripada pelayar ini. Tindakan ini tidak boleh dipulihkan.</p><button class="danger" id="clearData">Padam semua data prototaip</button></div>
 </section>
 <footer>SRDP · Prototaip demonstrasi sahaja · Bukan sistem rasmi sekolah</footer>
+</div>
 </main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
+const firebaseConfig = {
+  apiKey: "AIzaSyAdMP15iLt1QQHLoM35kZBCn2_Lv_wbL6s",
+  authDomain: "srdm-sekolah.firebaseapp.com",
+  projectId: "srdm-sekolah",
+  storageBucket: "srdm-sekolah.firebasestorage.app",
+  messagingSenderId: "572093367694",
+  appId: "1:572093367694:web:c92ead4535fbe234af90df",
+  measurementId: "G-5D35HBMHTF"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+const cloudDoc=db.collection('srdmData').doc('main');
+let cloudReady=false, cloudBusy=false, unsubscribeCloud=null;
+const authStatus=document.getElementById('authStatus');
+const appArea=document.getElementById('appArea');
+const signInBtn=document.getElementById('googleSignIn');
+const signOutBtn=document.getElementById('googleSignOut');
+signInBtn.addEventListener('click',async()=>{
+ try{const provider=new firebase.auth.GoogleAuthProvider();await auth.signInWithRedirect(provider);}
+ catch(e){authStatus.textContent='Log masuk tidak berjaya: '+e.message;}
+});
+signOutBtn.addEventListener('click',()=>auth.signOut());
+auth.getRedirectResult().catch(e=>{authStatus.textContent='Log masuk tidak berjaya: '+e.message;});
 const KEY='srdp_prototype_v6';
 const defaults=[
 {id:1901,name:'19.1.1 Menyimpan, membawa, mengambil atau mengedar dadah / rokok.',level:'berat'},
@@ -183,7 +209,52 @@ let data=loadData();
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 $('recordDate').value=today();$('dailyDate').value=today();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert('Pelayar tidak membenarkan simpanan data.');}render();}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert('Pelayar tidak membenarkan simpanan data.');}
+ render();
+ if(auth.currentUser && cloudReady && !cloudBusy){
+  cloudBusy=true;
+  cloudDoc.set({records:data.records,categories:data.categories,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.email})
+   .catch(e=>{authStatus.textContent='Gagal menyegerakkan data: '+e.message;})
+   .finally(()=>{cloudBusy=false;});
+ }
+}
+function startCloudSync(){
+ if(unsubscribeCloud)unsubscribeCloud();
+ cloudReady=false;
+ cloudDoc.get().then(snap=>{
+  if(!snap.exists){
+   return cloudDoc.set({records:data.records,categories:data.categories,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.email});
+  }
+  const v=snap.data()||{};
+  data={records:Array.isArray(v.records)?v.records:[],categories:Array.isArray(v.categories)?v.categories:defaults.map(x=>({...x}))};
+  localStorage.setItem(KEY,JSON.stringify(data));render();
+ }).then(()=>{
+  cloudReady=true;
+  unsubscribeCloud=cloudDoc.onSnapshot(snap=>{
+   if(!snap.exists||cloudBusy)return;
+   const v=snap.data()||{};
+   data={records:Array.isArray(v.records)?v.records:[],categories:Array.isArray(v.categories)?v.categories:defaults.map(x=>({...x}))};
+   try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+   render();
+  },e=>{authStatus.textContent='Ralat penyegerakan: '+e.message;});
+  authStatus.textContent='Log masuk sebagai '+auth.currentUser.email+'. Data disegerakkan melalui Firebase.';
+ }).catch(e=>{
+  cloudReady=false;appArea.hidden=true;
+  authStatus.textContent='Akaun ini belum dibenarkan atau akses Firestore gagal. Semak e-mel dalam Firestore Rules. ('+e.code+')';
+ });
+}
+auth.onAuthStateChanged(user=>{
+ if(user){
+  signInBtn.hidden=true;signOutBtn.hidden=false;
+  authStatus.textContent='Menyambungkan akaun '+user.email+'…';
+  appArea.hidden=false;startCloudSync();
+ }else{
+  cloudReady=false;if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null;}
+  appArea.hidden=true;signInBtn.hidden=false;signOutBtn.hidden=true;
+  authStatus.textContent='Sila log masuk menggunakan akaun Google yang telah dibenarkan.';
+ }
+});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function levelLabel(l){return l==='ringan'?'Ringan':l==='sederhana'?'Sederhana':'Berat';}
 function yearRecords(){const y=String(new Date().getFullYear());return data.records.filter(r=>String(r.date).startsWith(y));}
@@ -213,17 +284,6 @@ function showHistory(n){
  const rs=yearRecords().filter(r=>r.student===n).sort((a,b)=>a.date.localeCompare(b.date));
  alert('Sejarah rekod: '+n+'\n\n'+rs.map(r=>`${r.date} — ${r.category} (${levelLabel(r.level)})${r.notes?' — '+r.notes:''}`).join('\n'));
 }
-function renderHistory(){
- const q=$('historySearch').value.trim().toLocaleLowerCase();
- const ns=names().filter(n=>n.toLocaleLowerCase().includes(q));
- if(!q){$('historyResults').innerHTML='<div class="empty">Taip nama murid untuk melihat sejarah kesalahannya.</div>';return;}
- if(!ns.length){$('historyResults').innerHTML='<div class="empty">Tiada murid dijumpai.</div>';return;}
- $('historyResults').innerHTML=ns.map(n=>{
-  const s=stats(n);
-  const rs=yearRecords().filter(r=>r.student.toLocaleLowerCase()===n.toLocaleLowerCase()).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-  return `<div class="card" style="border:1px solid var(--line);box-shadow:none;margin-bottom:12px"><h2 class="${colorClass(s)}">${esc(n)}</h2><div class="status-grid" style="margin-bottom:12px"><div class="status-item"><b>${s.total}</b><div class="muted">Jumlah rekod</div></div><div class="status-item"><b>${levelLabel(s.top)}</b><div class="muted">Status terkini</div></div><div class="status-item"><b>${s.light}</b><div class="muted">Kesalahan ringan (asal)</div></div><div class="status-item"><b>${s.medium}</b><div class="muted">Kesalahan sederhana terkumpul</div></div><div class="status-item"><b>${s.heavy}</b><div class="muted">Kesalahan berat terkumpul</div></div><div class="status-item"><b>${s.referrals}</b><div class="muted">Rujukan kepada guru (pengiraan)</div></div></div><div style="overflow-x:auto"><table><thead><tr><th>Tarikh</th><th>Kategori kesalahan</th><th>Tahap asal</th><th>Catatan</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.category)}</td><td>${levelLabel(r.level)}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table></div></div>`;
- }).join('');
-}
 function renderDaily(){
  const d=$('dailyDate').value,rs=data.records.filter(r=>r.date===d).sort((a,b)=>a.id-b.id);
  $('dailyTable').innerHTML=rs.length?`<div style="overflow-x:auto"><table><thead><tr><th>Nama murid</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.student)}</td><td>${esc(r.category)}</td><td>${levelLabel(r.level)}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada rekod pada tarikh ini.</div>';
@@ -238,7 +298,7 @@ function render(){
  $('statStudents').textContent=ns.length;
  $('statRed').textContent=ns.filter(n=>stats(n).top==='berat').length;
  $('statDays').textContent=new Set(rs.map(r=>r.date)).size;
- renderRecent();renderStudents();renderDaily();renderHistory();renderCategories();
+ renderRecent();renderStudents();renderDaily();renderCategories();
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
  const target=$(b.dataset.tab);if(!target)return;
@@ -255,7 +315,6 @@ $('saveRecord').addEventListener('click',()=>{
 });
 $('dailyDate').addEventListener('change',renderDaily);
 $('studentSearch').addEventListener('input',renderStudents);
-$('historySearch').addEventListener('input',renderHistory);
 $('todayBtn').addEventListener('click',()=>{$('dailyDate').value=today();renderDaily();});
 $('addCategory').addEventListener('click',()=>{
  const name=$('newCategory').value.trim();if(!name){alert('Masukkan nama kategori.');return;}
@@ -267,7 +326,7 @@ $('clearData').addEventListener('click',()=>{
  }
 });
 document.addEventListener('click',e=>{
- const h=e.target.closest('[data-history]');if(h){const n=decodeURIComponent(h.dataset.history);$('historySearch').value=n;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.querySelector('[data-tab="history"]').classList.add('active');$('history').classList.add('active');renderHistory();}
+ const h=e.target.closest('[data-history]');if(h)showHistory(decodeURIComponent(h.dataset.history));
  const r=e.target.closest('[data-remove]');if(r&&confirm('Padam kategori ini? Rekod lama tidak akan dipadam.')){data.categories=data.categories.filter(c=>String(c.id)!==r.dataset.remove);save();}
 });
 render();
