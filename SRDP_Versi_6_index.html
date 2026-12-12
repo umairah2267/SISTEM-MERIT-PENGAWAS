@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRDP Versi 6 | Sistem Rekod Disiplin Pengawas</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--yellow:#d6a000;--orange:#e87524;--red:#dc4545}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#172554,#1d4ed8);color:white;padding:25px max(20px,calc((100% - 1120px)/2))}
+header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#dbeafe}
+main{max-width:1120px;margin:22px auto;padding:0 16px 40px}
+.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);background:white;padding:10px 15px;border-radius:10px;font-weight:650;cursor:pointer;color:#334155}
+.tab.active{background:var(--navy);border-color:var(--navy);color:white}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}
+.stat,.card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 2px 8px #0f172a08}
+.stat small{color:var(--muted);display:block}.stat strong{font-size:27px;display:block;margin-top:5px}
+.card{margin-bottom:16px}.card h2{font-size:18px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.field{flex:1;min-width:180px}
+.field label{font-weight:650;font-size:13px;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}
+button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}
+button.secondary{background:white;border:1px solid var(--line);border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:650}
+button.danger{background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:9px;padding:8px 11px;cursor:pointer}
+.actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:#f8fafc}
+.name-yellow{color:var(--yellow);font-weight:800}.name-orange{color:var(--orange);font-weight:800}.name-red{color:var(--red);font-weight:800}.name-normal{color:#334155;font-weight:650}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.status-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.status-item{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:21px}table{font-size:12px}th,td{padding:9px 6px}.status-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>SRDP</h1><p>Sistem Rekod Disiplin Pengawas · Prototaip Versi 6</p></header>
+<main>
+<div class="notice"><b>Nota penggunaan:</b> Prototaip ujian sahaja. Data disimpan pada pelayar/peranti ini dan tidak disegerakkan dengan peranti Exco lain. Gunakan nama contoh sahaja sehingga sistem diluluskan dan dilindungi oleh pihak sekolah.</div>
+<nav>
+<button class="tab active" data-tab="dashboard">Dashboard</button>
+<button class="tab" data-tab="add">Rekod Kesalahan</button>
+<button class="tab" data-tab="daily">Laporan Harian</button>
+<button class="tab" data-tab="students">Status Murid</button>
+<button class="tab" data-tab="settings">Kategori Kesalahan</button>
+</nav>
+<section id="dashboard" class="panel active">
+<div class="grid">
+<div class="stat"><small>Jumlah rekod tahun ini</small><strong id="statRecords">0</strong></div>
+<div class="stat"><small>Murid mempunyai rekod</small><strong id="statStudents">0</strong></div>
+<div class="stat"><small>Status merah</small><strong id="statRed">0</strong></div>
+<div class="stat"><small>Laporan harian</small><strong id="statDays">0</strong></div>
+</div>
+<div class="card"><h2>Peraturan pengiraan</h2>
+<div class="status-grid">
+<div class="status-item"><b>3 ringan</b><div class="muted">Bersamaan 1 sederhana</div></div>
+<div class="status-item"><b>3 sederhana</b><div class="muted">Bersamaan 1 berat</div></div>
+<div class="status-item"><b>3 berat</b><div class="muted">Rujukan tatatertib melibatkan guru</div></div>
+<div class="status-item"><b>Sepanjang tahun</b><div class="muted">Rekod baharu terus ditambah walaupun murid telah mencapai tahap berat.</div></div>
+</div>
+<p class="muted">Pengiraan terkumpul: jumlah sederhana = rekod sederhana terus + setiap 3 ringan; jumlah berat = rekod berat terus + setiap 3 sederhana; rujukan guru = setiap 3 berat. Keputusan tindakan perlu disahkan oleh guru.</p>
+</div>
+<div class="card"><h2>Rekod terkini</h2><div id="recentTable"></div></div>
+</section>
+<section id="add" class="panel">
+<div class="card"><h2>Tambah rekod kesalahan</h2>
+<div class="row">
+<div class="field"><label for="studentName">Nama murid</label><input id="studentName" placeholder="Masukkan nama murid"></div>
+<div class="field"><label for="recordDate">Tarikh kesalahan</label><input id="recordDate" type="date"></div>
+</div>
+<div class="row" style="margin-top:12px">
+<div class="field"><label for="category">Kategori kesalahan</label><select id="category"></select></div>
+<div class="field"><label for="level">Tahap kesalahan</label><select id="level"><option value="ringan">Ringan</option><option value="sederhana">Sederhana</option><option value="berat">Berat</option></select></div>
+</div>
+<div class="field" style="margin-top:12px"><label for="notes">Catatan (pilihan)</label><textarea id="notes" rows="2" placeholder="Catatan ringkas jika perlu"></textarea></div>
+<div class="actions"><button class="primary" id="saveRecord">Simpan rekod</button><span class="muted">Rekod murid yang sama boleh ditambah berulang kali.</span></div>
+</div>
+</section>
+<section id="daily" class="panel">
+<div class="card"><h2>Laporan harian</h2>
+<div class="row"><div class="field"><label for="dailyDate">Pilih tarikh</label><input id="dailyDate" type="date"></div><div class="field" style="align-self:end"><button class="secondary" id="todayBtn">Hari ini</button></div></div>
+<div id="dailyTable" style="margin-top:14px"></div>
+</div>
+</section>
+<section id="students" class="panel">
+<div class="card"><h2>Status murid</h2><p class="muted">Nama sahaja diwarnakan mengikut tahap tertinggi yang dicapai.</p>
+<div class="field" style="margin-bottom:12px"><label for="studentSearch">Cari nama murid</label><input id="studentSearch" placeholder="Taip nama untuk mencari"></div>
+<div id="studentTable"></div>
+</div>
+</section>
+<section id="settings" class="panel">
+<div class="card"><h2>Kategori kesalahan</h2><p class="muted">Kod 19.1 dikira berat, 19.2 sederhana, manakala 19.3 dan 19.4 digabungkan sebagai ringan. Sila semak semula nama kategori dengan buku peraturan sekolah.</p>
+<div class="row"><div class="field"><label for="newCategory">Nama kategori baharu</label><input id="newCategory" placeholder="Masukkan nama kategori"></div><div class="field"><label for="newLevel">Tahap</label><select id="newLevel"><option value="ringan">Ringan</option><option value="sederhana">Sederhana</option><option value="berat">Berat</option></select></div></div>
+<div class="actions"><button class="primary" id="addCategory">Tambah kategori</button></div><div id="categoryTable" style="margin-top:14px"></div>
+</div>
+<div class="card"><h2>Pengurusan data prototaip</h2><p class="muted">Padam semua rekod dan kategori tersuai daripada pelayar ini. Tindakan ini tidak boleh dipulihkan.</p><button class="danger" id="clearData">Padam semua data prototaip</button></div>
+</section>
+<footer>SRDP · Prototaip demonstrasi sahaja · Bukan sistem rasmi sekolah</footer>
+</main>
+<script>
+'use strict';
+const KEY='srdp_prototype_v6';
+const defaults=[
+{id:1901,name:'19.1.1 Menyimpan, membawa, mengambil atau mengedar dadah / rokok.',level:'berat'},
+{id:1902,name:'19.1.2 Menghisap, menyimpan atau membawa rokok elektronik.',level:'berat'},
+{id:1903,name:'19.1.3 Merosakkan harta benda sekolah atau orang lain dengan sengaja.',level:'berat'},
+{id:1904,name:'19.1.4 Mencabar, mengancam atau menggunakan kekerasan terhadap warga sekolah.',level:'berat'},
+{id:1905,name:'19.1.5 Menjadi ahli dalam pertubuhan haram.',level:'berat'},
+{id:1906,name:'19.1.6 Membawa atau menyimpan senjata berbahaya.',level:'berat'},
+{id:1907,name:'19.1.7 Melibatkan diri atau melakukan perbuatan mencuri.',level:'berat'},
+{id:1908,name:'19.1.8 Melibatkan diri atau melakukan perbuatan berjudi.',level:'berat'},
+{id:1909,name:'19.1.9 Membawa masuk, menyimpan atau meminum minuman keras.',level:'berat'},
+{id:1910,name:'19.1.10 Sengaja menimbulkan perkara sensitif untuk mencetuskan kekacauan.',level:'berat'},
+{id:1911,name:'19.1.11 Membuat kenyataan yang mencemarkan imej sekolah.',level:'berat'},
+{id:1912,name:'19.1.12 Menghina pengetua, guru atau kakitangan sekolah.',level:'berat'},
+{id:1913,name:'19.1.13 Melakukan perbuatan buli atau ragging.',level:'berat'},
+{id:1914,name:'19.1.14 Pelanggaran tatatertib lain yang dikategorikan berat oleh pihak sekolah.',level:'berat'},
+{id:1921,name:'19.2.1 Ponteng kelas, persediaan atau aktiviti rasmi.',level:'sederhana'},
+{id:1922,name:'19.2.2 Tidak menyiapkan kerja sekolah, menipu atau membantah arahan guru.',level:'sederhana'},
+{id:1923,name:'19.2.3 Menipu atau meniru dalam ujian / peperiksaan.',level:'sederhana'},
+{id:1924,name:'19.2.4 Meniru tandatangan guru atau ibu bapa.',level:'sederhana'},
+{id:1925,name:'19.2.5 Menghina pengawas atau kakitangan sekolah.',level:'sederhana'},
+{id:1926,name:'19.2.6 Menyalahgunakan jawatan yang diamanahkan.',level:'sederhana'},
+{id:1927,name:'19.2.7 Ponteng solat Jumaat atau puasa dalam bulan Ramadan.',level:'sederhana'},
+{id:1928,name:'19.2.8 Menipu atau mempermainkan pengawal sekolah.',level:'sederhana'},
+{id:1929,name:'19.2.9 Bercakap bohong atau mempermainkan warden / guru.',level:'sederhana'},
+{id:1930,name:'19.2.10 Mengubah atau merosakkan maklumat di papan kenyataan.',level:'sederhana'},
+{id:1931,name:'19.2.11 Membuka atau memainkan peralatan elektrik tanpa kebenaran.',level:'sederhana'},
+{id:1932,name:'19.2.12 Melakukan perkara yang mencetuskan perbalahan atau mencemarkan nama sekolah.',level:'sederhana'},
+{id:1933,name:'19.2.13 Tidak mematuhi peraturan rambut sekolah.',level:'sederhana'},
+{id:1934,name:'19.2.14 Tidak menepati masa yang ditetapkan.',level:'sederhana'},
+{id:1935,name:'19.2.15 Tidak mematuhi peraturan pakaian sekolah.',level:'sederhana'},
+{id:1936,name:'19.2.16 Menukar katil / loker tanpa kebenaran.',level:'sederhana'},
+{id:1937,name:'19.2.17 Berkelakuan kurang sopan atau mengganggu ketenteraman.',level:'sederhana'},
+{id:1938,name:'19.2.18 Tidak menjaga keselamatan diri atau harta benda.',level:'sederhana'},
+{id:1939,name:'19.2.19 Lain-lain salah laku yang dikategorikan sederhana oleh pihak sekolah.',level:'sederhana'},
+{id:19301,name:'19.3.1 Menarik diri daripada kegiatan kokurikulum rasmi.',level:'ringan'},
+{id:19302,name:'19.3.2 Mengganggu guru ketika mengajar.',level:'ringan'},
+{id:19303,name:'19.3.3 Berkelakuan tidak sopan dalam majlis / kelas / kawasan sekolah.',level:'ringan'},
+{id:19304,name:'19.3.4 Menyidai pakaian atau membuang barang di tempat tidak sesuai.',level:'ringan'},
+{id:19305,name:'19.3.5 Keluar dari kawasan sekolah tanpa kebenaran.',level:'ringan'},
+{id:19306,name:'19.3.6 Menggunakan peralatan orang lain tanpa izin.',level:'ringan'},
+{id:19307,name:'19.3.7 Masuk ke bilik guru tanpa kebenaran.',level:'ringan'},
+{id:19308,name:'19.3.8 Menjalankan perniagaan tanpa kebenaran sekolah.',level:'ringan'},
+{id:19309,name:'19.3.9 Bermain alat permainan di tempat yang tidak dibenarkan.',level:'ringan'},
+{id:19310,name:'19.3.10 Berpindah tempat tidur tanpa alasan atau kebenaran.',level:'ringan'},
+{id:19311,name:'19.3.11 Lain-lain salah laku yang dikategorikan ringan oleh pihak sekolah.',level:'ringan'},
+{id:19401,name:'19.4.1 Tidak menepati masa yang ditetapkan.',level:'ringan'},
+{id:19402,name:'19.4.2 Tidak berpakaian kemas atau mengikut peraturan.',level:'ringan'},
+{id:19403,name:'19.4.3 Tidak mematuhi peraturan makmal / bilik khas.',level:'ringan'},
+{id:19404,name:'19.4.4 Menconteng papan putih atau papan kenyataan.',level:'ringan'},
+{id:19405,name:'19.4.5 Tidak memberikan perhatian ketika guru mengajar.',level:'ringan'},
+{id:19406,name:'19.4.6 Lalai atau cuai terhadap pelajaran / tugasan.',level:'ringan'},
+{id:19407,name:'19.4.7 Membuat bising sehingga mengganggu ketenteraman.',level:'ringan'},
+{id:19408,name:'19.4.8 Tidak menyiapkan kerja yang diberikan guru.',level:'ringan'},
+{id:19409,name:'19.4.9 Berada di kantin pada waktu yang tidak dibenarkan.',level:'ringan'},
+{id:19410,name:'19.4.10 Mengambil makanan murid lain tanpa kebenaran.',level:'ringan'},
+{id:19411,name:'19.4.11 Mengotorkan kawasan sekolah / asrama.',level:'ringan'},
+{id:19412,name:'19.4.12 Tidak mengemaskan tempat tidur / barang sendiri.',level:'ringan'},
+{id:19413,name:'19.4.13 Membazir air dan elektrik.',level:'ringan'},
+{id:19414,name:'19.4.14 Tidak mematuhi arahan pengawas atau ketua dorm.',level:'ringan'},
+{id:19415,name:'19.4.15 Lain-lain salah laku yang dikategorikan ringan oleh pihak sekolah.',level:'ringan'}
+];
+function loadData(){
+ try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.records)&&Array.isArray(parsed.categories))return parsed;}}
+ catch(e){}
+ return {records:[],categories:defaults.map(x=>({...x}))};
+}
+let data=loadData();
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+$('recordDate').value=today();$('dailyDate').value=today();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert('Pelayar tidak membenarkan simpanan data.');}render();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function levelLabel(l){return l==='ringan'?'Ringan':l==='sederhana'?'Sederhana':'Berat';}
+function yearRecords(){const y=String(new Date().getFullYear());return data.records.filter(r=>String(r.date).startsWith(y));}
+function stats(name,records=yearRecords()){
+ const rs=records.filter(r=>r.student.toLocaleLowerCase()===name.toLocaleLowerCase());
+ const light=rs.filter(r=>r.level==='ringan').length;
+ const directMedium=rs.filter(r=>r.level==='sederhana').length;
+ const directHeavy=rs.filter(r=>r.level==='berat').length;
+ const medium=directMedium+Math.floor(light/3);
+ const heavy=directHeavy+Math.floor(medium/3);
+ const referrals=Math.floor(heavy/3);
+ const top=heavy>0?'berat':medium>0?'sederhana':light>0?'ringan':'none';
+ return {light,medium,heavy,referrals,top,total:rs.length};
+}
+function colorClass(s){return s.top==='berat'?'name-red':s.top==='sederhana'?'name-orange':s.top==='ringan'?'name-yellow':'name-normal';}
+function names(){return [...new Set(yearRecords().map(r=>r.student))].sort((a,b)=>a.localeCompare(b,'ms'));}
+function renderRecent(){
+ const rs=yearRecords().slice().sort((a,b)=>(b.date-b.date)||b.id-a.id).slice(0,8);
+ $('recentTable').innerHTML=rs.length?`<div style="overflow-x:auto"><table><thead><tr><th>Tarikh</th><th>Nama murid</th><th>Kesalahan</th><th>Tahap</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.student)}</td><td>${esc(r.category)}</td><td>${levelLabel(r.level)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada rekod.</div>';
+}
+function renderStudents(){
+ const q=$('studentSearch').value.trim().toLocaleLowerCase();
+ const ns=names().filter(n=>n.toLocaleLowerCase().includes(q));
+ $('studentTable').innerHTML=ns.length?`<div style="overflow-x:auto"><table><thead><tr><th>Nama murid</th><th>Jumlah rekod</th><th>Pengiraan terkumpul</th><th>Sejarah</th></tr></thead><tbody>${ns.map(n=>{const s=stats(n);return `<tr><td class="${colorClass(s)}">${esc(n)}</td><td>${s.total}</td><td>${s.light} ringan · ${s.medium} sederhana · ${s.heavy} berat${s.referrals?` · ${s.referrals} rujukan guru`:''}</td><td><button class="secondary" data-history="${encodeURIComponent(n)}">Lihat</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">Tiada murid mempunyai rekod untuk carian ini.</div>';
+}
+function showHistory(n){
+ const rs=yearRecords().filter(r=>r.student===n).sort((a,b)=>a.date.localeCompare(b.date));
+ alert('Sejarah rekod: '+n+'\n\n'+rs.map(r=>`${r.date} — ${r.category} (${levelLabel(r.level)})${r.notes?' — '+r.notes:''}`).join('\n'));
+}
+function renderDaily(){
+ const d=$('dailyDate').value,rs=data.records.filter(r=>r.date===d).sort((a,b)=>a.id-b.id);
+ $('dailyTable').innerHTML=rs.length?`<div style="overflow-x:auto"><table><thead><tr><th>Nama murid</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.student)}</td><td>${esc(r.category)}</td><td>${levelLabel(r.level)}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada rekod pada tarikh ini.</div>';
+}
+function renderCategories(){
+ $('category').innerHTML=data.categories.map(c=>`<option value="${c.id}">${esc(c.name)} — ${levelLabel(c.level)}</option>`).join('');
+ $('categoryTable').innerHTML=data.categories.length?`<div style="overflow-x:auto"><table><thead><tr><th>Kategori</th><th>Tahap</th><th></th></tr></thead><tbody>${data.categories.map(c=>`<tr><td>${esc(c.name)}</td><td>${levelLabel(c.level)}</td><td><button class="danger" data-remove="${c.id}">Padam</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada kategori.</div>';
+}
+function render(){
+ const rs=yearRecords(),ns=names();
+ $('statRecords').textContent=rs.length;
+ $('statStudents').textContent=ns.length;
+ $('statRed').textContent=ns.filter(n=>stats(n).top==='berat').length;
+ $('statDays').textContent=new Set(rs.map(r=>r.date)).size;
+ renderRecent();renderStudents();renderDaily();renderCategories();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ const target=$(b.dataset.tab);if(!target)return;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');target.classList.add('active');
+}));
+$('saveRecord').addEventListener('click',()=>{
+ const student=$('studentName').value.trim(),date=$('recordDate').value;
+ const cat=data.categories.find(c=>String(c.id)===$('category').value);
+ if(!student||!date||!cat){alert('Sila isi nama murid, tarikh dan kategori.');return;}
+ data.records.push({id:Date.now(),student,date,category:cat.name,level:cat.level,notes:$('notes').value.trim()});
+ $('studentName').value='';$('notes').value='';save();alert('Rekod berjaya disimpan.');
+});
+$('dailyDate').addEventListener('change',renderDaily);
+$('studentSearch').addEventListener('input',renderStudents);
+$('todayBtn').addEventListener('click',()=>{$('dailyDate').value=today();renderDaily();});
+$('addCategory').addEventListener('click',()=>{
+ const name=$('newCategory').value.trim();if(!name){alert('Masukkan nama kategori.');return;}
+ data.categories.push({id:Date.now(),name,level:$('newLevel').value});$('newCategory').value='';save();
+});
+$('clearData').addEventListener('click',()=>{
+ if(confirm('Anda pasti mahu memadam semua rekod dan kategori tersuai?')){
+  data={records:[],categories:defaults.map(x=>({...x}))};save();
+ }
+});
+document.addEventListener('click',e=>{
+ const h=e.target.closest('[data-history]');if(h)showHistory(decodeURIComponent(h.dataset.history));
+ const r=e.target.closest('[data-remove]');if(r&&confirm('Padam kategori ini? Rekod lama tidak akan dipadam.')){data.categories=data.categories.filter(c=>String(c.id)!==r.dataset.remove);save();}
+});
+render();
+</script>
+</body>
+</html>
