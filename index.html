@@ -47,6 +47,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 <button class="tab" data-tab="add">Rekod Kesalahan</button>
 <button class="tab" data-tab="daily">Laporan Harian</button>
 <button class="tab" data-tab="students">Status Murid</button>
+<button class="tab" data-tab="history">Sejarah Kesalahan</button>
 <button class="tab" data-tab="settings">Kategori Kesalahan</button>
 </nav>
 <section id="dashboard" class="panel active">
@@ -91,6 +92,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 <div class="card"><h2>Status murid</h2><p class="muted">Nama sahaja diwarnakan mengikut tahap tertinggi yang dicapai.</p>
 <div class="field" style="margin-bottom:12px"><label for="studentSearch">Cari nama murid</label><input id="studentSearch" placeholder="Taip nama untuk mencari"></div>
 <div id="studentTable"></div>
+</div>
+</section>
+<section id="history" class="panel">
+<div class="card"><h2>Sejarah Kesalahan Murid</h2>
+<p class="muted">Cari nama murid untuk melihat semua rekod kesalahannya sepanjang tahun ini.</p>
+<div class="field" style="margin-bottom:12px"><label for="historySearch">Cari nama murid</label><input id="historySearch" placeholder="Taip nama murid"></div>
+<div id="historyResults"></div>
 </div>
 </section>
 <section id="settings" class="panel">
@@ -205,6 +213,17 @@ function showHistory(n){
  const rs=yearRecords().filter(r=>r.student===n).sort((a,b)=>a.date.localeCompare(b.date));
  alert('Sejarah rekod: '+n+'\n\n'+rs.map(r=>`${r.date} — ${r.category} (${levelLabel(r.level)})${r.notes?' — '+r.notes:''}`).join('\n'));
 }
+function renderHistory(){
+ const q=$('historySearch').value.trim().toLocaleLowerCase();
+ const ns=names().filter(n=>n.toLocaleLowerCase().includes(q));
+ if(!q){$('historyResults').innerHTML='<div class="empty">Taip nama murid untuk melihat sejarah kesalahannya.</div>';return;}
+ if(!ns.length){$('historyResults').innerHTML='<div class="empty">Tiada murid dijumpai.</div>';return;}
+ $('historyResults').innerHTML=ns.map(n=>{
+  const s=stats(n);
+  const rs=yearRecords().filter(r=>r.student.toLocaleLowerCase()===n.toLocaleLowerCase()).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  return `<div class="card" style="border:1px solid var(--line);box-shadow:none;margin-bottom:12px"><h2 class="${colorClass(s)}">${esc(n)}</h2><div class="status-grid" style="margin-bottom:12px"><div class="status-item"><b>${s.total}</b><div class="muted">Jumlah rekod</div></div><div class="status-item"><b>${levelLabel(s.top)}</b><div class="muted">Status terkini</div></div><div class="status-item"><b>${s.light}</b><div class="muted">Kesalahan ringan (asal)</div></div><div class="status-item"><b>${s.medium}</b><div class="muted">Kesalahan sederhana terkumpul</div></div><div class="status-item"><b>${s.heavy}</b><div class="muted">Kesalahan berat terkumpul</div></div><div class="status-item"><b>${s.referrals}</b><div class="muted">Rujukan kepada guru (pengiraan)</div></div></div><div style="overflow-x:auto"><table><thead><tr><th>Tarikh</th><th>Kategori kesalahan</th><th>Tahap asal</th><th>Catatan</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.category)}</td><td>${levelLabel(r.level)}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table></div></div>`;
+ }).join('');
+}
 function renderDaily(){
  const d=$('dailyDate').value,rs=data.records.filter(r=>r.date===d).sort((a,b)=>a.id-b.id);
  $('dailyTable').innerHTML=rs.length?`<div style="overflow-x:auto"><table><thead><tr><th>Nama murid</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.student)}</td><td>${esc(r.category)}</td><td>${levelLabel(r.level)}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada rekod pada tarikh ini.</div>';
@@ -219,7 +238,7 @@ function render(){
  $('statStudents').textContent=ns.length;
  $('statRed').textContent=ns.filter(n=>stats(n).top==='berat').length;
  $('statDays').textContent=new Set(rs.map(r=>r.date)).size;
- renderRecent();renderStudents();renderDaily();renderCategories();
+ renderRecent();renderStudents();renderDaily();renderHistory();renderCategories();
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
  const target=$(b.dataset.tab);if(!target)return;
@@ -236,6 +255,7 @@ $('saveRecord').addEventListener('click',()=>{
 });
 $('dailyDate').addEventListener('change',renderDaily);
 $('studentSearch').addEventListener('input',renderStudents);
+$('historySearch').addEventListener('input',renderHistory);
 $('todayBtn').addEventListener('click',()=>{$('dailyDate').value=today();renderDaily();});
 $('addCategory').addEventListener('click',()=>{
  const name=$('newCategory').value.trim();if(!name){alert('Masukkan nama kategori.');return;}
@@ -247,7 +267,7 @@ $('clearData').addEventListener('click',()=>{
  }
 });
 document.addEventListener('click',e=>{
- const h=e.target.closest('[data-history]');if(h)showHistory(decodeURIComponent(h.dataset.history));
+ const h=e.target.closest('[data-history]');if(h){const n=decodeURIComponent(h.dataset.history);$('historySearch').value=n;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.querySelector('[data-tab="history"]').classList.add('active');$('history').classList.add('active');renderHistory();}
  const r=e.target.closest('[data-remove]');if(r&&confirm('Padam kategori ini? Rekod lama tidak akan dipadam.')){data.categories=data.categories.filter(c=>String(c.id)!==r.dataset.remove);save();}
 });
 render();
