@@ -209,14 +209,32 @@ let data=loadData();
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 $('recordDate').value=today();$('dailyDate').value=today();
-function save(){
- try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert('Pelayar tidak membenarkan simpanan data.');}
+async function save(){
+ try {
+  localStorage.setItem(KEY, JSON.stringify(data));
+ } catch(e) {
+  alert('Pelayar tidak membenarkan simpanan data.');
+ }
+
  render();
- if(auth.currentUser && cloudReady && !cloudBusy){
-  cloudBusy=true;
-  cloudDoc.set({records:data.records,categories:data.categories,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.email})
-   .catch(e=>{authStatus.textContent='Gagal menyegerakkan data: '+e.message;})
-   .finally(()=>{cloudBusy=false;});
+
+ if(!auth.currentUser || !cloudReady){
+  authStatus.textContent='Data disimpan pada peranti sahaja. Firebase belum bersedia.';
+  return;
+ }
+
+ try {
+  await cloudDoc.set({
+   records:data.records,
+   categories:data.categories,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+   updatedBy:auth.currentUser.email
+  });
+
+  authStatus.textContent='Data berjaya disimpan dan disegerakkan ke Firebase.';
+ } catch(e) {
+  authStatus.textContent='Gagal menyegerakkan data: '+e.message;
+  alert('Gagal simpan ke Firebase: '+e.message);
  }
 }
 function startCloudSync(){
