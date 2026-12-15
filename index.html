@@ -37,10 +37,6 @@
     .site-header h1 { max-width: 1100px; margin: 0 auto 6px; font-size: clamp(20px, 3vw, 29px); line-height: 1.25; }
     .site-header p { max-width: 1100px; margin: 0 auto; color: #f2dfe4; }
     .container { width: min(1160px, 100%); margin: 0 auto; padding: 20px clamp(12px, 3vw, 28px) 42px; }
-    .notice {
-      margin-bottom: 16px; padding: 12px 15px; border: 1px solid #e9d48d;
-      border-radius: 12px; background: #fff7df; color: #634c15; font-size: 13px;
-    }
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 3px 0 15px; }
     .tab {
       flex: 0 0 auto; padding: 10px 15px; border: 1px solid var(--border);
@@ -95,7 +91,6 @@
     .muted { font-size: 13px; }
     .history { margin-top: 16px; }
     .history[hidden], .student-form[hidden] { display: none; }
-    .site-footer { margin-top: 25px; color: var(--muted); font-size: 12px; text-align: center; }
     @media (max-width: 600px) {
       .site-header { padding: 20px 16px; }
       .container { padding: 14px 12px 32px; }
@@ -107,15 +102,10 @@
 <body>
   <header class="site-header">
     <h1>Sistem Disiplin Merit-Demerit Pengawas Sekolah</h1>
-    <p>Rekod dan pemantauan disiplin murid · Versi percubaan</p>
+    <p>Rekod dan pemantauan disiplin murid</p>
   </header>
 
   <main class="container">
-    <aside class="notice">
-      <strong>Mod percubaan:</strong> Tiada log masuk diperlukan. Data disimpan pada pelayar dan peranti ini sahaja.
-      Ia tidak dikongsi atau disegerakkan ke peranti lain. Gunakan data rekaan sahaja untuk ujian ini.
-    </aside>
-
     <nav class="tabs" aria-label="Menu utama">
       <button class="tab" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
       <button class="tab" type="button" data-tab="students" aria-selected="false">Senarai Murid</button>
@@ -189,7 +179,7 @@
       </div>
       <p class="muted" id="dailySummary" aria-live="polite"></p>
       <div class="table-wrap">
-        <table><thead><tr><th>Tarikh</th><th>Nama murid</th><th>Tingkatan</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead><tbody id="dailyRows"></tbody></table>
+        <table><thead><tr><th>Tarikh</th><th>Nama murid</th><th>Tingkatan</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th><th>Tindakan</th></tr></thead><tbody id="dailyRows"></tbody></table>
       </div>
     </section>
 
@@ -206,15 +196,13 @@
       <p class="muted">*Kiraan merangkumi kenaikan tahap automatik berdasarkan setiap 3 kiraan pada tahap sebelumnya.</p>
     </section>
 
-    <footer class="site-footer">
-      Versi percubaan sahaja. Jangan masukkan maklumat disiplin sebenar murid sehingga kaedah keselamatan dan perkongsian data diluluskan pihak sekolah.
-    </footer>
   </main>
 
   <script>
     "use strict";
 
     const STORAGE_KEY = "sistem_disiplin_pengawas_demo_v2";
+    const DEMO_RESET_KEY = "sistem_disiplin_pengawas_demo_cleared_v1";
     const LEVELS = Object.freeze(["Ringan", "Sederhana", "Berat"]);
     const CLASS_NAMES = Object.freeze(["Sigma", "Miu", "Rho", "Pi", "Beta"]);
     const $ = (id) => document.getElementById(id);
@@ -239,6 +227,17 @@
       return String(value ?? "").replace(/[&<>"']/g, (character) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       })[character]);
+    }
+
+    function clearDemoDataOnce() {
+      try {
+        if (localStorage.getItem(DEMO_RESET_KEY) === "done") return;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ students: [], records: [] }));
+        localStorage.setItem(DEMO_RESET_KEY, "done");
+      } catch (error) {
+        console.error("Tidak dapat mengosongkan data rekaan:", error);
+        alert("Data rekaan gagal dikosongkan. Sila semak tetapan pelayar.");
+      }
     }
 
     function loadDatabase() {
@@ -435,7 +434,7 @@
       if (saveDatabase()) {
         $("recordViolation").value = "";
         $("recordNotes").value = "";
-        alert("Rekod percubaan berjaya disimpan pada peranti ini.");
+        alert("Rekod berjaya disimpan.");
       }
     }
 
@@ -473,8 +472,9 @@
           <td>${escapeHtml(record.violation)}</td>
           <td>${levelBadge(record.level)}</td>
           <td>${escapeHtml(record.notes || "-")}</td>
+          <td><button class="button secondary" type="button" data-delete-record="${escapeHtml(record.id)}">Padam rekod</button></td>
         </tr>`;
-      }).join("") : '<tr><td colspan="6" class="empty">Tiada rekod pada tarikh ini.</td></tr>';
+      }).join("") : '<tr><td colspan="7" class="empty">Tiada rekod pada tarikh ini.</td></tr>';
     }
 
     function updateOverallYearOptions() {
@@ -527,15 +527,30 @@
       box.innerHTML = `<h3>Sejarah rekod ${escapeHtml(year)}: ${escapeHtml(student.name)} · Tingkatan ${escapeHtml(student.form)} · ${escapeHtml(classLabel)}</h3>
         <p>Jumlah rekod bagi tahun ${escapeHtml(year)}: <strong>${status.total}</strong> · Status tertinggi: <strong>${escapeHtml(status.status)}</strong></p>
         ${records.length ? `<div class="table-wrap"><table>
-          <thead><tr><th>Tarikh</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead>
+          <thead><tr><th>Tarikh</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th><th>Tindakan</th></tr></thead>
           <tbody>${records.map((record) => `<tr>
             <td>${escapeHtml(record.date)}</td>
             <td>${escapeHtml(record.violation)}</td>
             <td>${levelBadge(record.level)}</td>
             <td>${escapeHtml(record.notes || "-")}</td>
+            <td><button class="button secondary" type="button" data-delete-record="${escapeHtml(record.id)}">Padam rekod</button></td>
           </tr>`).join("")}</tbody>
         </table></div>` : '<p class="muted">Murid ini belum mempunyai rekod.</p>'}`;
       box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function deleteRecord(recordId) {
+      const record = database.records.find((item) => item.id === recordId);
+      if (!record) return;
+      const student = database.students.find((item) => item.id === record.studentId);
+      const studentName = student ? student.name : "murid ini";
+      if (!confirm(`Padam rekod kesalahan ${studentName} ini? Nama murid akan kekal dalam Senarai Murid.`)) return;
+
+      database.records = database.records.filter((item) => item.id !== recordId);
+      if (saveDatabase()) {
+        $("historyBox").hidden = true;
+        alert("Rekod kesalahan telah dipadam. Nama murid masih kekal dalam senarai.");
+      }
     }
 
     function renderDashboard() {
@@ -565,6 +580,7 @@
     }
 
     function initialize() {
+      clearDemoDataOnce();
       loadDatabase();
       $("recordDate").value = localDateString();
       $("dailyDate").value = localDateString();
@@ -582,6 +598,14 @@
       $("recordClass").addEventListener("change", updateStudentOptions);
       $("saveRecord").addEventListener("click", addRecord);
       $("dailyDate").addEventListener("change", renderDailyRecords);
+      $("dailyRows").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete-record]");
+        if (button) deleteRecord(button.dataset.deleteRecord);
+      });
+      $("historyBox").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete-record]");
+        if (button) deleteRecord(button.dataset.deleteRecord);
+      });
       $("overallYear").addEventListener("change", () => {
         $("historyBox").hidden = true;
         renderOverallRecords();
