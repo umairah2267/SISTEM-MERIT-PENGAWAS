@@ -150,7 +150,7 @@
         <button class="button secondary" id="cancelStudent" type="button">Batal</button>
       </div>
       <div class="table-wrap">
-        <table><thead><tr><th>Nama murid</th><th>Tingkatan</th><th>Jumlah rekod</th><th>Status</th></tr></thead><tbody id="studentRows"></tbody></table>
+        <table><thead><tr><th>Nama murid</th><th>Tingkatan</th><th>Jumlah rekod</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="studentRows"></tbody></table>
       </div>
     </section>
 
@@ -494,8 +494,9 @@
           <td>${escapeHtml(classLabel)}</td>
           <td>${status.total}</td>
           <td>${escapeHtml(status.status)}</td>
+          <td><button class="button secondary" type="button" data-delete-student="${escapeHtml(student.id)}">Padam</button></td>
         </tr>`;
-      }).join("") : '<tr><td colspan="4" class="empty">Belum ada murid. Tekan “Tambah murid” untuk bermula.</td></tr>';
+      }).join("") : '<tr><td colspan="5" class="empty">Belum ada murid. Tekan “Tambah murid” untuk bermula.</td></tr>';
     }
 
     function renderDailyRecords() {
@@ -581,6 +582,41 @@
       box.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    function deleteStudent(studentId) {
+      if (!cloudReady || applyingCloudUpdate) {
+        alert("Pangkalan data sedang disambungkan. Sila tunggu sebentar dan cuba lagi.");
+        return;
+      }
+      const student = database.students.find((item) => item.id === studentId);
+      if (!student) return;
+      const relatedCount = database.records.filter((item) => item.studentId === studentId).length;
+      const confirmed = confirm(`Padam nama ${student.name} daripada Senarai Murid? Semua ${relatedCount} rekod kesalahan murid ini juga akan dipadam daripada pangkalan data bersama. Nama dan rekod murid lain tidak akan terjejas. Tindakan ini tidak boleh dipulihkan.`);
+      if (!confirmed) return;
+
+      const previousStudents = database.students;
+      const previousRecords = database.records;
+      database.students = database.students.filter((item) => item.id !== studentId);
+      database.records = database.records.filter((item) => item.studentId !== studentId);
+      const payload = {
+        students: database.students,
+        records: database.records,
+        updatedAt: new Date().toISOString()
+      };
+      setDoc(sharedDataRef, payload)
+        .then(() => {
+          $("historyBox").hidden = true;
+          renderAll();
+          alert(`Nama ${student.name} dan ${relatedCount} rekod kesalahannya berjaya dipadam. Data murid lain dikekalkan dan perubahan disegerakkan ke semua peranti.`);
+        })
+        .catch((error) => {
+          console.error("Ralat memadam murid:", error);
+          database.students = previousStudents;
+          database.records = previousRecords;
+          renderAll();
+          alert("Nama murid tidak berjaya dipadam. Data asal telah dikekalkan. Sila semak sambungan internet dan cuba lagi.");
+        });
+    }
+
     function deleteRecord(recordId) {
       const record = database.records.find((item) => item.id === recordId);
       if (!record) return;
@@ -630,6 +666,10 @@
       });
       $("showStudentForm").addEventListener("click", () => { $("studentForm").hidden = false; });
       $("clearDemoData").addEventListener("click", clearAllDemoData);
+      $("studentRows").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete-student]");
+        if (button) deleteStudent(button.dataset.deleteStudent);
+      });
       $("cancelStudent").addEventListener("click", () => { $("studentForm").hidden = true; });
       $("saveStudent").addEventListener("click", addStudent);
       $("recordForm").addEventListener("change", () => {
