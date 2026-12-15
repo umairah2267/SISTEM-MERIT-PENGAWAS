@@ -198,11 +198,26 @@
 
   </main>
 
-  <script>
+  <script type="module">
     "use strict";
 
-    const STORAGE_KEY = "sistem_disiplin_pengawas_demo_v2";
-    const DEMO_RESET_KEY = "sistem_disiplin_pengawas_demo_cleared_v1";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAdMP15iLt1QQHLoM35kZBCn2_Lv_wbL6s",
+      authDomain: "srdm-sekolah.firebaseapp.com",
+      projectId: "srdm-sekolah",
+      storageBucket: "srdm-sekolah.firebasestorage.app",
+      messagingSenderId: "572093367694",
+      appId: "1:572093367694:web:c92ead4535fbe234af90df",
+      measurementId: "G-5D35HBMHTF"
+    };
+    const firebaseApp = initializeApp(firebaseConfig);
+    const cloudDb = getFirestore(firebaseApp);
+    const sharedDataRef = doc(cloudDb, "systemData", "main");
+    let cloudReady = false;
+    let applyingCloudUpdate = false;
     const LEVELS = Object.freeze(["Ringan", "Sederhana", "Berat"]);
     const CLASS_NAMES = Object.freeze(["Sigma", "Miu", "Rho", "Pi", "Beta"]);
     const $ = (id) => document.getElementById(id);
@@ -229,41 +244,40 @@
       })[character]);
     }
 
-    function clearDemoDataOnce() {
-      try {
-        if (localStorage.getItem(DEMO_RESET_KEY) === "done") return;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ students: [], records: [] }));
-        localStorage.setItem(DEMO_RESET_KEY, "done");
-      } catch (error) {
-        console.error("Tidak dapat mengosongkan data rekaan:", error);
-        alert("Data rekaan gagal dikosongkan. Sila semak tetapan pelayar.");
-      }
-    }
-
-    function loadDatabase() {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (!stored) return;
-        const parsed = JSON.parse(stored);
-        if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.records)) {
-          database = parsed;
-        }
-      } catch (error) {
-        console.error("Tidak dapat membaca data simpanan:", error);
-        alert("Data percubaan tidak dapat dibaca daripada pelayar ini.");
-      }
-    }
-
     function saveDatabase() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
-        renderAll();
-        return true;
-      } catch (error) {
-        console.error("Tidak dapat menyimpan data:", error);
-        alert("Data gagal disimpan. Semak ruang simpanan pelayar atau tetapan privasi peranti.");
+      if (!cloudReady || applyingCloudUpdate) {
+        alert("Pangkalan data sedang disambungkan. Sila tunggu sebentar dan cuba lagi.");
         return false;
       }
+      const payload = { students: database.students, records: database.records, updatedAt: new Date().toISOString() };
+      setDoc(sharedDataRef, payload)
+        .then(() => { renderAll(); })
+        .catch((error) => {
+          console.error("Ralat menyimpan ke Firestore:", error);
+          alert("Data gagal disimpan ke Firebase. Semak sambungan internet dan peraturan Firestore.");
+        });
+      return true;
+    }
+
+    function connectSharedDatabase() {
+      onSnapshot(sharedDataRef, (snapshot) => {
+        applyingCloudUpdate = true;
+        if (snapshot.exists()) {
+          const data = snapshot.data();
+          database = {
+            students: Array.isArray(data.students) ? data.students : [],
+            records: Array.isArray(data.records) ? data.records : []
+          };
+        } else {
+          database = { students: [], records: [] };
+        }
+        cloudReady = true;
+        renderAll();
+        applyingCloudUpdate = false;
+      }, (error) => {
+        console.error("Ralat membaca Firestore:", error);
+        alert("Tidak dapat membaca pangkalan data bersama. Sila semak peraturan Firestore.");
+      });
     }
 
     function getStudentRecords(studentId) {
@@ -580,8 +594,6 @@
     }
 
     function initialize() {
-      clearDemoDataOnce();
-      loadDatabase();
       $("recordDate").value = localDateString();
       $("dailyDate").value = localDateString();
 
@@ -616,6 +628,7 @@
       });
 
       renderAll();
+      connectSharedDatabase();
     }
 
     initialize();
