@@ -203,6 +203,7 @@
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAdMP15iLt1QQHLoM35kZBCn2_Lv_wbL6s",
@@ -215,6 +216,7 @@
     };
     const firebaseApp = initializeApp(firebaseConfig);
     const cloudDb = getFirestore(firebaseApp);
+    const firebaseAuth = getAuth(firebaseApp);
     const sharedDataRef = doc(cloudDb, "systemData", "main");
     let cloudReady = false;
     let applyingCloudUpdate = false;
@@ -628,7 +630,12 @@
       });
 
       renderAll();
-      connectSharedDatabase();
+      signInAnonymously(firebaseAuth)
+        .then(() => connectSharedDatabase())
+        .catch((error) => {
+          console.error("Ralat pengesahan Firebase:", error);
+          alert("Sambungan selamat Firebase gagal. Semak sama ada Anonymous Authentication telah diaktifkan.");
+        });
     }
 
     initialize();
