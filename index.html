@@ -1,353 +1,522 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SRDM | Sistem Disiplin Merit-Demerit</title>
-<style>
-:root{--navy:#172554;--blue:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--yellow:#d6a000;--orange:#e87524;--red:#dc4545}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
-header{background:linear-gradient(120deg,#172554,#1d4ed8);color:white;padding:25px max(20px,calc((100% - 1120px)/2))}
-header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#dbeafe}
-main{max-width:1120px;margin:22px auto;padding:0 16px 40px}
-.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:13px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);background:white;padding:10px 15px;border-radius:10px;font-weight:650;cursor:pointer;color:#334155}
-.tab.active{background:var(--navy);border-color:var(--navy);color:white}
-.panel{display:none}.panel.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}
-.stat,.card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 2px 8px #0f172a08}
-.stat small{color:var(--muted);display:block}.stat strong{font-size:27px;display:block;margin-top:5px}
-.card{margin-bottom:16px}.card h2{font-size:18px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
-.row{display:flex;gap:12px;flex-wrap:wrap}.field{flex:1;min-width:180px}
-.field label{font-weight:650;font-size:13px;display:block;margin-bottom:5px}
-input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}
-button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}
-button.secondary{background:white;border:1px solid var(--line);border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:650}
-button.danger{background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:9px;padding:8px 11px;cursor:pointer}
-.actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:#f8fafc}
-.name-yellow{color:var(--yellow);font-weight:800}.name-orange{color:var(--orange);font-weight:800}.name-red{color:var(--red);font-weight:800}.name-normal{color:#334155;font-weight:650}
-.empty{text-align:center;color:var(--muted);padding:24px}
-.status-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.status-item{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:21px}table{font-size:12px}th,td{padding:9px 6px}.status-grid{grid-template-columns:1fr}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#641b2b">
+  <title>Sistem Disiplin Merit-Demerit Pengawas Sekolah</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --maroon: #641b2b;
+      --maroon-dark: #4d1421;
+      --maroon-soft: #f3e8eb;
+      --background: #f7f4f5;
+      --surface: #ffffff;
+      --text: #292329;
+      --muted: #766d72;
+      --border: #e8dde1;
+      --yellow-bg: #fff3bf;
+      --yellow-text: #765d00;
+      --orange-bg: #ffe0bf;
+      --orange-text: #8b4b0a;
+      --red-bg: #f8d3d3;
+      --red-text: #922828;
+      --shadow: 0 8px 24px rgba(69, 25, 38, .06);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--text); line-height: 1.5; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .site-header {
+      padding: 25px clamp(16px, 4vw, 44px);
+      color: white;
+      background: linear-gradient(120deg, var(--maroon-dark), var(--maroon));
+    }
+    .site-header h1 { max-width: 1100px; margin: 0 auto 6px; font-size: clamp(20px, 3vw, 29px); line-height: 1.25; }
+    .site-header p { max-width: 1100px; margin: 0 auto; color: #f2dfe4; }
+    .container { width: min(1160px, 100%); margin: 0 auto; padding: 20px clamp(12px, 3vw, 28px) 42px; }
+    .notice {
+      margin-bottom: 16px; padding: 12px 15px; border: 1px solid #e9d48d;
+      border-radius: 12px; background: #fff7df; color: #634c15; font-size: 13px;
+    }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 3px 0 15px; }
+    .tab {
+      flex: 0 0 auto; padding: 10px 15px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface); color: var(--maroon); font-weight: 650;
+    }
+    .tab[aria-selected="true"] { border-color: var(--maroon); background: var(--maroon); color: white; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    h2 { margin: 5px 0 14px; color: var(--maroon); font-size: 21px; }
+    h3 { margin: 0 0 12px; font-size: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin: 10px 0 18px; }
+    .card, .box {
+      padding: 16px; border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); box-shadow: var(--shadow);
+    }
+    .card small, .muted { color: var(--muted); }
+    .metric { margin-top: 4px; color: var(--maroon); font-size: 29px; font-weight: 750; }
+    .two-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+    label { display: block; margin: 11px 0 5px; font-size: 13px; font-weight: 650; }
+    input, select, textarea {
+      display: block; width: 100%; min-height: 43px; padding: 10px 12px;
+      border: 1px solid #d9cbd0; border-radius: 9px; background: white; color: var(--text);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    input:focus, select:focus, textarea:focus, button:focus-visible {
+      outline: 3px solid rgba(132, 45, 66, .2); outline-offset: 2px;
+    }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      margin-top: 13px; padding: 10px 15px; border: 0; border-radius: 9px;
+      background: var(--maroon); color: white; font-weight: 700;
+    }
+    .button:hover { background: var(--maroon-dark); }
+    .button.secondary { background: var(--maroon-soft); color: var(--maroon); }
+    .button.secondary:hover { background: #ead8de; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: white; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #fbf7f8; color: var(--maroon); font-weight: 700; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .pill.light { background: var(--yellow-bg); color: var(--yellow-text); }
+    .pill.medium { background: var(--orange-bg); color: var(--orange-text); }
+    .pill.heavy { background: var(--red-bg); color: var(--red-text); }
+    .student-name { font-weight: 750; }
+    .student-name.light { color: #987500; }
+    .student-name.medium { color: #bd6815; }
+    .student-name.heavy { color: #b52f2f; }
+    .empty { padding: 22px; color: var(--muted); text-align: center; }
+    .muted { font-size: 13px; }
+    .history { margin-top: 16px; }
+    .history[hidden], .student-form[hidden] { display: none; }
+    .site-footer { margin-top: 25px; color: var(--muted); font-size: 12px; text-align: center; }
+    @media (max-width: 600px) {
+      .site-header { padding: 20px 16px; }
+      .container { padding: 14px 12px 32px; }
+      th, td { padding: 9px 8px; font-size: 13px; }
+      .card, .box { padding: 13px; }
+    }
+  </style>
 </head>
 <body>
-<header><h1>SRDM</h1><p>Sistem Disiplin Merit-Demerit Pengawas Sekolah · Prototaip</p></header>
-<main>
-<div class="card" id="authCard">
- <h2>Akses Exco</h2>
- <p class="muted" id="authStatus">Sila log masuk menggunakan akaun Google yang telah dibenarkan.</p>
- <div class="actions"><button class="primary" id="googleSignIn">Log masuk dengan Google</button><button class="secondary" id="googleSignOut" hidden>Log keluar</button></div>
-</div>
-<div id="appArea" hidden>
-<div class="notice"><b>Nota penggunaan:</b> Prototaip ujian sahaja. Data disimpan dalam Firebase dan boleh disegerakkan antara peranti yang log masuk dengan akaun dibenarkan. Gunakan nama contoh sahaja sehingga sistem diluluskan, disemak dan diuruskan oleh pihak sekolah.</div><b>Nota penggunaan:</b> Prototaip ujian sahaja. Data disimpan pada pelayar/peranti ini dan tidak disegerakkan dengan peranti Exco lain. Gunakan nama contoh sahaja sehingga sistem diluluskan dan dilindungi oleh pihak sekolah.</div>
-<nav>
-<button class="tab active" data-tab="dashboard">Dashboard</button>
-<button class="tab" data-tab="add">Rekod Kesalahan</button>
-<button class="tab" data-tab="daily">Laporan Harian</button>
-<button class="tab" data-tab="students">Status Murid</button>
-<button class="tab" data-tab="settings">Kategori Kesalahan</button>
-</nav>
-<section id="dashboard" class="panel active">
-<div class="grid">
-<div class="stat"><small>Jumlah rekod tahun ini</small><strong id="statRecords">0</strong></div>
-<div class="stat"><small>Murid mempunyai rekod</small><strong id="statStudents">0</strong></div>
-<div class="stat"><small>Status merah</small><strong id="statRed">0</strong></div>
-<div class="stat"><small>Laporan harian</small><strong id="statDays">0</strong></div>
-</div>
-<div class="card"><h2>Peraturan pengiraan</h2>
-<div class="status-grid">
-<div class="status-item"><b>3 ringan</b><div class="muted">Bersamaan 1 sederhana</div></div>
-<div class="status-item"><b>3 sederhana</b><div class="muted">Bersamaan 1 berat</div></div>
-<div class="status-item"><b>3 berat</b><div class="muted">Rujukan tatatertib melibatkan guru</div></div>
-<div class="status-item"><b>Sepanjang tahun</b><div class="muted">Rekod baharu terus ditambah walaupun murid telah mencapai tahap berat.</div></div>
-</div>
-<p class="muted">Pengiraan terkumpul: jumlah sederhana = rekod sederhana terus + setiap 3 ringan; jumlah berat = rekod berat terus + setiap 3 sederhana; rujukan guru = setiap 3 berat. Keputusan tindakan perlu disahkan oleh guru.</p>
-</div>
-<div class="card"><h2>Rekod terkini</h2><div id="recentTable"></div></div>
-</section>
-<section id="add" class="panel">
-<div class="card"><h2>Tambah rekod kesalahan</h2>
-<div class="row">
-<div class="field"><label for="studentName">Nama murid</label><input id="studentName" placeholder="Masukkan nama murid"></div>
-<div class="field"><label for="recordDate">Tarikh kesalahan</label><input id="recordDate" type="date"></div>
-</div>
-<div class="row" style="margin-top:12px">
-<div class="field"><label for="category">Kategori kesalahan</label><select id="category"></select></div>
-<div class="field"><label for="level">Tahap kesalahan</label><select id="level"><option value="ringan">Ringan</option><option value="sederhana">Sederhana</option><option value="berat">Berat</option></select></div>
-</div>
-<div class="field" style="margin-top:12px"><label for="notes">Catatan (pilihan)</label><textarea id="notes" rows="2" placeholder="Catatan ringkas jika perlu"></textarea></div>
-<div class="actions"><button class="primary" id="saveRecord">Simpan rekod</button><span class="muted">Rekod murid yang sama boleh ditambah berulang kali.</span></div>
-</div>
-</section>
-<section id="daily" class="panel">
-<div class="card"><h2>Laporan harian</h2>
-<div class="row"><div class="field"><label for="dailyDate">Pilih tarikh</label><input id="dailyDate" type="date"></div><div class="field" style="align-self:end"><button class="secondary" id="todayBtn">Hari ini</button></div></div>
-<div id="dailyTable" style="margin-top:14px"></div>
-</div>
-</section>
-<section id="students" class="panel">
-<div class="card"><h2>Status murid</h2><p class="muted">Nama sahaja diwarnakan mengikut tahap tertinggi yang dicapai.</p>
-<div class="field" style="margin-bottom:12px"><label for="studentSearch">Cari nama murid</label><input id="studentSearch" placeholder="Taip nama untuk mencari"></div>
-<div id="studentTable"></div>
-</div>
-</section>
-<section id="settings" class="panel">
-<div class="card"><h2>Kategori kesalahan</h2><p class="muted">Kod 19.1 dikira berat, 19.2 sederhana, manakala 19.3 dan 19.4 digabungkan sebagai ringan. Sila semak semula nama kategori dengan buku peraturan sekolah.</p>
-<div class="row"><div class="field"><label for="newCategory">Nama kategori baharu</label><input id="newCategory" placeholder="Masukkan nama kategori"></div><div class="field"><label for="newLevel">Tahap</label><select id="newLevel"><option value="ringan">Ringan</option><option value="sederhana">Sederhana</option><option value="berat">Berat</option></select></div></div>
-<div class="actions"><button class="primary" id="addCategory">Tambah kategori</button></div><div id="categoryTable" style="margin-top:14px"></div>
-</div>
-<div class="card"><h2>Pengurusan data prototaip</h2><p class="muted">Padam semua rekod dan kategori tersuai daripada pelayar ini. Tindakan ini tidak boleh dipulihkan.</p><button class="danger" id="clearData">Padam semua data prototaip</button></div>
-</section>
-<footer>SRDP · Prototaip demonstrasi sahaja · Bukan sistem rasmi sekolah</footer>
-</div>
-</main>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>
-'use strict';
-const firebaseConfig = {
-  apiKey: "AIzaSyAdMP15iLt1QQHLoM35kZBCn2_Lv_wbL6s",
-  authDomain: "srdm-sekolah.firebaseapp.com",
-  projectId: "srdm-sekolah",
-  storageBucket: "srdm-sekolah.firebasestorage.app",
-  messagingSenderId: "572093367694",
-  appId: "1:572093367694:web:c92ead4535fbe234af90df",
-  measurementId: "G-5D35HBMHTF"
-};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.firestore();
-const cloudDoc=db.collection('srdmData').doc('main');
-let cloudReady=false, cloudBusy=false, unsubscribeCloud=null;
-const authStatus=document.getElementById('authStatus');
-const appArea=document.getElementById('appArea');
-const signInBtn=document.getElementById('googleSignIn');
-const signOutBtn=document.getElementById('googleSignOut');
-signInBtn.addEventListener('click',async()=>{
- try{const provider=new firebase.auth.GoogleAuthProvider();await auth.signInWithRedirect(provider);}
- catch(e){authStatus.textContent='Log masuk tidak berjaya: '+e.message;}
-});
-signOutBtn.addEventListener('click',()=>auth.signOut());
-auth.getRedirectResult().catch(e=>{authStatus.textContent='Log masuk tidak berjaya: '+e.message;});
-const KEY='srdp_prototype_v6';
-const defaults=[
-{id:1901,name:'19.1.1 Menyimpan, membawa, mengambil atau mengedar dadah / rokok.',level:'berat'},
-{id:1902,name:'19.1.2 Menghisap, menyimpan atau membawa rokok elektronik.',level:'berat'},
-{id:1903,name:'19.1.3 Merosakkan harta benda sekolah atau orang lain dengan sengaja.',level:'berat'},
-{id:1904,name:'19.1.4 Mencabar, mengancam atau menggunakan kekerasan terhadap warga sekolah.',level:'berat'},
-{id:1905,name:'19.1.5 Menjadi ahli dalam pertubuhan haram.',level:'berat'},
-{id:1906,name:'19.1.6 Membawa atau menyimpan senjata berbahaya.',level:'berat'},
-{id:1907,name:'19.1.7 Melibatkan diri atau melakukan perbuatan mencuri.',level:'berat'},
-{id:1908,name:'19.1.8 Melibatkan diri atau melakukan perbuatan berjudi.',level:'berat'},
-{id:1909,name:'19.1.9 Membawa masuk, menyimpan atau meminum minuman keras.',level:'berat'},
-{id:1910,name:'19.1.10 Sengaja menimbulkan perkara sensitif untuk mencetuskan kekacauan.',level:'berat'},
-{id:1911,name:'19.1.11 Membuat kenyataan yang mencemarkan imej sekolah.',level:'berat'},
-{id:1912,name:'19.1.12 Menghina pengetua, guru atau kakitangan sekolah.',level:'berat'},
-{id:1913,name:'19.1.13 Melakukan perbuatan buli atau ragging.',level:'berat'},
-{id:1914,name:'19.1.14 Pelanggaran tatatertib lain yang dikategorikan berat oleh pihak sekolah.',level:'berat'},
-{id:1921,name:'19.2.1 Ponteng kelas, persediaan atau aktiviti rasmi.',level:'sederhana'},
-{id:1922,name:'19.2.2 Tidak menyiapkan kerja sekolah, menipu atau membantah arahan guru.',level:'sederhana'},
-{id:1923,name:'19.2.3 Menipu atau meniru dalam ujian / peperiksaan.',level:'sederhana'},
-{id:1924,name:'19.2.4 Meniru tandatangan guru atau ibu bapa.',level:'sederhana'},
-{id:1925,name:'19.2.5 Menghina pengawas atau kakitangan sekolah.',level:'sederhana'},
-{id:1926,name:'19.2.6 Menyalahgunakan jawatan yang diamanahkan.',level:'sederhana'},
-{id:1927,name:'19.2.7 Ponteng solat Jumaat atau puasa dalam bulan Ramadan.',level:'sederhana'},
-{id:1928,name:'19.2.8 Menipu atau mempermainkan pengawal sekolah.',level:'sederhana'},
-{id:1929,name:'19.2.9 Bercakap bohong atau mempermainkan warden / guru.',level:'sederhana'},
-{id:1930,name:'19.2.10 Mengubah atau merosakkan maklumat di papan kenyataan.',level:'sederhana'},
-{id:1931,name:'19.2.11 Membuka atau memainkan peralatan elektrik tanpa kebenaran.',level:'sederhana'},
-{id:1932,name:'19.2.12 Melakukan perkara yang mencetuskan perbalahan atau mencemarkan nama sekolah.',level:'sederhana'},
-{id:1933,name:'19.2.13 Tidak mematuhi peraturan rambut sekolah.',level:'sederhana'},
-{id:1934,name:'19.2.14 Tidak menepati masa yang ditetapkan.',level:'sederhana'},
-{id:1935,name:'19.2.15 Tidak mematuhi peraturan pakaian sekolah.',level:'sederhana'},
-{id:1936,name:'19.2.16 Menukar katil / loker tanpa kebenaran.',level:'sederhana'},
-{id:1937,name:'19.2.17 Berkelakuan kurang sopan atau mengganggu ketenteraman.',level:'sederhana'},
-{id:1938,name:'19.2.18 Tidak menjaga keselamatan diri atau harta benda.',level:'sederhana'},
-{id:1939,name:'19.2.19 Lain-lain salah laku yang dikategorikan sederhana oleh pihak sekolah.',level:'sederhana'},
-{id:19301,name:'19.3.1 Menarik diri daripada kegiatan kokurikulum rasmi.',level:'ringan'},
-{id:19302,name:'19.3.2 Mengganggu guru ketika mengajar.',level:'ringan'},
-{id:19303,name:'19.3.3 Berkelakuan tidak sopan dalam majlis / kelas / kawasan sekolah.',level:'ringan'},
-{id:19304,name:'19.3.4 Menyidai pakaian atau membuang barang di tempat tidak sesuai.',level:'ringan'},
-{id:19305,name:'19.3.5 Keluar dari kawasan sekolah tanpa kebenaran.',level:'ringan'},
-{id:19306,name:'19.3.6 Menggunakan peralatan orang lain tanpa izin.',level:'ringan'},
-{id:19307,name:'19.3.7 Masuk ke bilik guru tanpa kebenaran.',level:'ringan'},
-{id:19308,name:'19.3.8 Menjalankan perniagaan tanpa kebenaran sekolah.',level:'ringan'},
-{id:19309,name:'19.3.9 Bermain alat permainan di tempat yang tidak dibenarkan.',level:'ringan'},
-{id:19310,name:'19.3.10 Berpindah tempat tidur tanpa alasan atau kebenaran.',level:'ringan'},
-{id:19311,name:'19.3.11 Lain-lain salah laku yang dikategorikan ringan oleh pihak sekolah.',level:'ringan'},
-{id:19401,name:'19.4.1 Tidak menepati masa yang ditetapkan.',level:'ringan'},
-{id:19402,name:'19.4.2 Tidak berpakaian kemas atau mengikut peraturan.',level:'ringan'},
-{id:19403,name:'19.4.3 Tidak mematuhi peraturan makmal / bilik khas.',level:'ringan'},
-{id:19404,name:'19.4.4 Menconteng papan putih atau papan kenyataan.',level:'ringan'},
-{id:19405,name:'19.4.5 Tidak memberikan perhatian ketika guru mengajar.',level:'ringan'},
-{id:19406,name:'19.4.6 Lalai atau cuai terhadap pelajaran / tugasan.',level:'ringan'},
-{id:19407,name:'19.4.7 Membuat bising sehingga mengganggu ketenteraman.',level:'ringan'},
-{id:19408,name:'19.4.8 Tidak menyiapkan kerja yang diberikan guru.',level:'ringan'},
-{id:19409,name:'19.4.9 Berada di kantin pada waktu yang tidak dibenarkan.',level:'ringan'},
-{id:19410,name:'19.4.10 Mengambil makanan murid lain tanpa kebenaran.',level:'ringan'},
-{id:19411,name:'19.4.11 Mengotorkan kawasan sekolah / asrama.',level:'ringan'},
-{id:19412,name:'19.4.12 Tidak mengemaskan tempat tidur / barang sendiri.',level:'ringan'},
-{id:19413,name:'19.4.13 Membazir air dan elektrik.',level:'ringan'},
-{id:19414,name:'19.4.14 Tidak mematuhi arahan pengawas atau ketua dorm.',level:'ringan'},
-{id:19415,name:'19.4.15 Lain-lain salah laku yang dikategorikan ringan oleh pihak sekolah.',level:'ringan'}
-];
-function loadData(){
- try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.records)&&Array.isArray(parsed.categories))return parsed;}}
- catch(e){}
- return {records:[],categories:defaults.map(x=>({...x}))};
-}
-let data=loadData();
-const $=id=>document.getElementById(id);
-const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
-$('recordDate').value=today();$('dailyDate').value=today();
-async function save(){
- try {
-  localStorage.setItem(KEY, JSON.stringify(data));
- } catch(e) {
-  alert('Pelayar tidak membenarkan simpanan data.');
- }
+  <header class="site-header">
+    <h1>Sistem Disiplin Merit-Demerit Pengawas Sekolah</h1>
+    <p>Rekod dan pemantauan disiplin murid · Versi percubaan</p>
+  </header>
 
- render();
+  <main class="container">
+    <aside class="notice">
+      <strong>Mod percubaan:</strong> Tiada log masuk diperlukan. Data disimpan pada pelayar dan peranti ini sahaja.
+      Ia tidak dikongsi atau disegerakkan ke peranti lain. Gunakan data rekaan sahaja untuk ujian ini.
+    </aside>
 
- if(!auth.currentUser || !cloudReady){
-  authStatus.textContent='Data disimpan pada peranti sahaja. Firebase belum bersedia.';
-  return;
- }
+    <nav class="tabs" aria-label="Menu utama">
+      <button class="tab" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
+      <button class="tab" type="button" data-tab="students" aria-selected="false">Senarai Murid</button>
+      <button class="tab" type="button" data-tab="add" aria-selected="false">Rekod Kesalahan</button>
+      <button class="tab" type="button" data-tab="daily" aria-selected="false">Rekod Harian</button>
+      <button class="tab" type="button" data-tab="overall" aria-selected="false">Rekod Keseluruhan</button>
+    </nav>
 
- try {
-  await cloudDoc.set({
-   records:data.records,
-   categories:data.categories,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-   updatedBy:auth.currentUser.email
-  });
+    <section class="panel active" id="dashboard" aria-labelledby="dashboard-title">
+      <h2 id="dashboard-title">Dashboard</h2>
+      <div class="cards">
+        <article class="card"><small>Jumlah murid</small><div class="metric" id="metricStudents">0</div></article>
+        <article class="card"><small>Jumlah rekod kesalahan</small><div class="metric" id="metricRecords">0</div></article>
+        <article class="card"><small>Rekod hari ini</small><div class="metric" id="metricToday">0</div></article>
+        <article class="card"><small>Murid mempunyai rekod</small><div class="metric" id="metricFlagged">0</div></article>
+      </div>
+      <div class="two-columns">
+        <article class="box"><h3>Rekod terkini</h3><div id="recentRecords"></div></article>
+        <article class="box">
+          <h3>Panduan pengiraan tahap</h3>
+          <p><span class="pill light">Ringan</span> Setiap 3 rekod ringan menghasilkan 1 kiraan sederhana.</p>
+          <p><span class="pill medium">Sederhana</span> Setiap 3 kiraan sederhana menghasilkan 1 kiraan berat.</p>
+          <p><span class="pill heavy">Berat</span> Setiap 3 kiraan berat menjadi rujukan kepada guru disiplin.</p>
+          <p class="muted">Semua rekod asal dikekalkan. Status murid menunjukkan tahap tertinggi yang dicapai.</p>
+        </article>
+      </div>
+    </section>
 
-  authStatus.textContent='Data berjaya disimpan dan disegerakkan ke Firebase.';
- } catch(e) {
-  authStatus.textContent='Gagal menyegerakkan data: '+e.message;
-  alert('Gagal simpan ke Firebase: '+e.message);
- }
-}
-function startCloudSync(){
- if(unsubscribeCloud)unsubscribeCloud();
- cloudReady=false;
- cloudDoc.get().then(snap=>{
-  if(!snap.exists){
-   return cloudDoc.set({records:data.records,categories:data.categories,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.email});
-  }
-  const v=snap.data()||{};
-  data={records:Array.isArray(v.records)?v.records:[],categories:Array.isArray(v.categories)?v.categories:defaults.map(x=>({...x}))};
-  localStorage.setItem(KEY,JSON.stringify(data));render();
- }).then(()=>{
-  cloudReady=true;
-  unsubscribeCloud=cloudDoc.onSnapshot(snap=>{
-   if(!snap.exists||cloudBusy)return;
-   const v=snap.data()||{};
-   data={records:Array.isArray(v.records)?v.records:[],categories:Array.isArray(v.categories)?v.categories:defaults.map(x=>({...x}))};
-   try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
-   render();
-  },e=>{authStatus.textContent='Ralat penyegerakan: '+e.message;});
-  authStatus.textContent='Log masuk sebagai '+auth.currentUser.email+'. Data disegerakkan melalui Firebase.';
- }).catch(e=>{
-  cloudReady=false;appArea.hidden=true;
-  authStatus.textContent='Akaun ini belum dibenarkan atau akses Firestore gagal. Semak e-mel dalam Firestore Rules. ('+e.code+')';
- });
-}
-auth.onAuthStateChanged(user=>{
- if(user){
-  signInBtn.hidden=true;signOutBtn.hidden=false;
-  authStatus.textContent='Menyambungkan akaun '+user.email+'…';
-  appArea.hidden=false;startCloudSync();
- }else{
-  cloudReady=false;if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null;}
-  appArea.hidden=true;signInBtn.hidden=false;signOutBtn.hidden=true;
-  authStatus.textContent='Sila log masuk menggunakan akaun Google yang telah dibenarkan.';
- }
-});
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function levelLabel(l){return l==='ringan'?'Ringan':l==='sederhana'?'Sederhana':'Berat';}
-function yearRecords(){const y=String(new Date().getFullYear());return data.records.filter(r=>String(r.date).startsWith(y));}
-function stats(name,records=yearRecords()){
- const rs=records.filter(r=>r.student.toLocaleLowerCase()===name.toLocaleLowerCase());
- const light=rs.filter(r=>r.level==='ringan').length;
- const directMedium=rs.filter(r=>r.level==='sederhana').length;
- const directHeavy=rs.filter(r=>r.level==='berat').length;
- const medium=directMedium+Math.floor(light/3);
- const heavy=directHeavy+Math.floor(medium/3);
- const referrals=Math.floor(heavy/3);
- const top=heavy>0?'berat':medium>0?'sederhana':light>0?'ringan':'none';
- return {light,medium,heavy,referrals,top,total:rs.length};
-}
-function colorClass(s){return s.top==='berat'?'name-red':s.top==='sederhana'?'name-orange':s.top==='ringan'?'name-yellow':'name-normal';}
-function names(){return [...new Set(yearRecords().map(r=>r.student))].sort((a,b)=>a.localeCompare(b,'ms'));}
-function renderRecent(){
- const rs=yearRecords().slice().sort((a,b)=>(b.date-b.date)||b.id-a.id).slice(0,8);
- $('recentTable').innerHTML=rs.length?`<div style="overflow-x:auto"><table><thead><tr><th>Tarikh</th><th>Nama murid</th><th>Kesalahan</th><th>Tahap</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.student)}</td><td>${esc(r.category)}</td><td>${levelLabel(r.level)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada rekod.</div>';
-}
-function renderStudents(){
- const q=$('studentSearch').value.trim().toLocaleLowerCase();
- const ns=names().filter(n=>n.toLocaleLowerCase().includes(q));
- $('studentTable').innerHTML=ns.length?`<div style="overflow-x:auto"><table><thead><tr><th>Nama murid</th><th>Jumlah rekod</th><th>Pengiraan terkumpul</th><th>Sejarah</th></tr></thead><tbody>${ns.map(n=>{const s=stats(n);return `<tr><td class="${colorClass(s)}">${esc(n)}</td><td>${s.total}</td><td>${s.light} ringan · ${s.medium} sederhana · ${s.heavy} berat${s.referrals?` · ${s.referrals} rujukan guru`:''}</td><td><button class="secondary" data-history="${encodeURIComponent(n)}">Lihat</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">Tiada murid mempunyai rekod untuk carian ini.</div>';
-}
-function showHistory(n){
- const rs=yearRecords().filter(r=>r.student===n).sort((a,b)=>a.date.localeCompare(b.date));
- alert('Sejarah rekod: '+n+'\n\n'+rs.map(r=>`${r.date} — ${r.category} (${levelLabel(r.level)})${r.notes?' — '+r.notes:''}`).join('\n'));
-}
-function renderDaily(){
- const d=$('dailyDate').value,rs=data.records.filter(r=>r.date===d).sort((a,b)=>a.id-b.id);
- $('dailyTable').innerHTML=rs.length?`<div style="overflow-x:auto"><table><thead><tr><th>Nama murid</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.student)}</td><td>${esc(r.category)}</td><td>${levelLabel(r.level)}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada rekod pada tarikh ini.</div>';
-}
-function renderCategories(){
- $('category').innerHTML=data.categories.map(c=>`<option value="${c.id}">${esc(c.name)} — ${levelLabel(c.level)}</option>`).join('');
- $('categoryTable').innerHTML=data.categories.length?`<div style="overflow-x:auto"><table><thead><tr><th>Kategori</th><th>Tahap</th><th></th></tr></thead><tbody>${data.categories.map(c=>`<tr><td>${esc(c.name)}</td><td>${levelLabel(c.level)}</td><td><button class="danger" data-remove="${c.id}">Padam</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada kategori.</div>';
-}
-function render(){
- const rs=yearRecords(),ns=names();
- $('statRecords').textContent=rs.length;
- $('statStudents').textContent=ns.length;
- $('statRed').textContent=ns.filter(n=>stats(n).top==='berat').length;
- $('statDays').textContent=new Set(rs.map(r=>r.date)).size;
- renderRecent();renderStudents();renderDaily();renderCategories();
-}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
- const target=$(b.dataset.tab);if(!target)return;
- document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
- document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');target.classList.add('active');
-}));
-$('saveRecord').addEventListener('click',()=>{
- const student=$('studentName').value.trim(),date=$('recordDate').value;
- const cat=data.categories.find(c=>String(c.id)===$('category').value);
- if(!student||!date||!cat){alert('Sila isi nama murid, tarikh dan kategori.');return;}
- data.records.push({id:Date.now(),student,date,category:cat.name,level:cat.level,notes:$('notes').value.trim()});
- $('studentName').value='';$('notes').value='';save();alert('Rekod berjaya disimpan.');
-});
-$('dailyDate').addEventListener('change',renderDaily);
-$('studentSearch').addEventListener('input',renderStudents);
-$('todayBtn').addEventListener('click',()=>{$('dailyDate').value=today();renderDaily();});
-$('addCategory').addEventListener('click',()=>{
- const name=$('newCategory').value.trim();if(!name){alert('Masukkan nama kategori.');return;}
- data.categories.push({id:Date.now(),name,level:$('newLevel').value});$('newCategory').value='';save();
-});
-$('clearData').addEventListener('click',()=>{
- if(confirm('Anda pasti mahu memadam semua rekod dan kategori tersuai?')){
-  data={records:[],categories:defaults.map(x=>({...x}))};save();
- }
-});
-document.addEventListener('click',e=>{
- const h=e.target.closest('[data-history]');if(h)showHistory(decodeURIComponent(h.dataset.history));
- const r=e.target.closest('[data-remove]');if(r&&confirm('Padam kategori ini? Rekod lama tidak akan dipadam.')){data.categories=data.categories.filter(c=>String(c.id)!==r.dataset.remove);save();}
-});
-render();
-</script>
+    <section class="panel" id="students" aria-labelledby="students-title">
+      <div class="toolbar">
+        <h2 id="students-title">Senarai Murid</h2>
+        <button class="button" id="showStudentForm" type="button">+ Tambah murid</button>
+      </div>
+      <div class="box student-form" id="studentForm" hidden>
+        <h3>Tambah murid</h3>
+        <div class="field-grid">
+          <div><label for="newStudentName">Nama murid</label><input id="newStudentName" maxlength="100" autocomplete="off" placeholder="Masukkan nama murid"></div>
+          <div><label for="newStudentForm">Tingkatan</label><select id="newStudentForm"><option value="">Pilih tingkatan</option><option value="1">Tingkatan 1</option><option value="2">Tingkatan 2</option><option value="3">Tingkatan 3</option><option value="4">Tingkatan 4</option><option value="5">Tingkatan 5</option></select></div>
+        </div>
+        <button class="button" id="saveStudent" type="button">Simpan murid</button>
+        <button class="button secondary" id="cancelStudent" type="button">Batal</button>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Nama murid</th><th>Tingkatan</th><th>Jumlah rekod</th><th>Status</th></tr></thead><tbody id="studentRows"></tbody></table>
+      </div>
+    </section>
+
+    <section class="panel" id="add" aria-labelledby="add-title">
+      <h2 id="add-title">Rekod Kesalahan Murid</h2>
+      <div class="box">
+        <div class="field-grid">
+          <div><label for="recordDate">Tarikh laporan</label><input type="date" id="recordDate"></div>
+          <div><label for="recordForm">Tingkatan</label><select id="recordForm"><option value="">Pilih tingkatan</option><option value="1">Tingkatan 1</option><option value="2">Tingkatan 2</option><option value="3">Tingkatan 3</option><option value="4">Tingkatan 4</option><option value="5">Tingkatan 5</option></select></div>
+          <div><label for="recordStudent">Nama murid</label><select id="recordStudent"><option value="">Pilih tingkatan dahulu</option></select></div>
+          <div><label for="recordLevel">Tahap kesalahan</label><select id="recordLevel"><option value="Ringan">Ringan</option><option value="Sederhana">Sederhana</option><option value="Berat">Berat</option></select></div>
+        </div>
+        <label for="recordViolation">Kesalahan yang dilakukan</label>
+        <input id="recordViolation" maxlength="250" autocomplete="off" placeholder="Nyatakan kesalahan murid">
+        <label for="recordNotes">Catatan (pilihan)</label>
+        <textarea id="recordNotes" maxlength="1000" placeholder="Catatan tambahan jika ada"></textarea>
+        <button class="button" id="saveRecord" type="button">Simpan rekod</button>
+      </div>
+    </section>
+
+    <section class="panel" id="daily" aria-labelledby="daily-title">
+      <div class="toolbar">
+        <h2 id="daily-title">Rekod Harian</h2>
+        <div><label for="dailyDate">Pilih tarikh</label><input type="date" id="dailyDate"></div>
+      </div>
+      <p class="muted" id="dailySummary" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table><thead><tr><th>Tarikh</th><th>Nama murid</th><th>Tingkatan</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead><tbody id="dailyRows"></tbody></table>
+      </div>
+    </section>
+
+    <section class="panel" id="overall" aria-labelledby="overall-title">
+      <h2 id="overall-title">Rekod Keseluruhan Murid</h2>
+      <p class="muted">Pilih nama murid melalui butang “Lihat rekod” untuk membuka sejarah kesalahannya.</p>
+      <div class="table-wrap">
+        <table><thead><tr><th>Nama murid</th><th>Tingkatan</th><th>Jumlah rekod</th><th>Ringan</th><th>Sederhana*</th><th>Berat*</th><th>Status tertinggi</th><th>Tindakan</th></tr></thead><tbody id="overallRows"></tbody></table>
+      </div>
+      <div class="box history" id="historyBox" hidden aria-live="polite"></div>
+      <p class="muted">*Kiraan merangkumi kenaikan tahap automatik berdasarkan setiap 3 kiraan pada tahap sebelumnya.</p>
+    </section>
+
+    <footer class="site-footer">
+      Versi percubaan sahaja. Jangan masukkan maklumat disiplin sebenar murid sehingga kaedah keselamatan dan perkongsian data diluluskan pihak sekolah.
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "sistem_disiplin_pengawas_demo_v2";
+    const LEVELS = Object.freeze(["Ringan", "Sederhana", "Berat"]);
+    const $ = (id) => document.getElementById(id);
+
+    let database = { students: [], records: [] };
+
+    function localDateString(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function makeId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function loadDatabase() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) return;
+        const parsed = JSON.parse(stored);
+        if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.records)) {
+          database = parsed;
+        }
+      } catch (error) {
+        console.error("Tidak dapat membaca data simpanan:", error);
+        alert("Data percubaan tidak dapat dibaca daripada pelayar ini.");
+      }
+    }
+
+    function saveDatabase() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+        renderAll();
+        return true;
+      } catch (error) {
+        console.error("Tidak dapat menyimpan data:", error);
+        alert("Data gagal disimpan. Semak ruang simpanan pelayar atau tetapan privasi peranti.");
+        return false;
+      }
+    }
+
+    function getStudentRecords(studentId) {
+      return database.records.filter((record) => record.studentId === studentId);
+    }
+
+    function calculateStatus(studentId) {
+      const records = getStudentRecords(studentId);
+      const directLight = records.filter((record) => record.level === "Ringan").length;
+      const directMedium = records.filter((record) => record.level === "Sederhana").length;
+      const directHeavy = records.filter((record) => record.level === "Berat").length;
+
+      // Tiga rekod ringan menjadi satu kiraan sederhana; tiga sederhana menjadi satu berat.
+      const medium = directMedium + Math.floor(directLight / 3);
+      const heavy = directHeavy + Math.floor(medium / 3);
+      const referrals = Math.floor(heavy / 3);
+
+      let status = "Tiada rekod";
+      let className = "";
+      if (referrals > 0) {
+        status = "Rujukan guru disiplin";
+        className = "heavy";
+      } else if (heavy > 0) {
+        status = "Berat";
+        className = "heavy";
+      } else if (medium > 0) {
+        status = "Sederhana";
+        className = "medium";
+      } else if (directLight > 0) {
+        status = "Ringan";
+        className = "light";
+      }
+
+      return {
+        total: records.length,
+        light: directLight,
+        medium,
+        heavy,
+        referrals,
+        status,
+        className,
+        records
+      };
+    }
+
+    function levelBadge(level) {
+      const className = level === "Ringan" ? "light" : level === "Sederhana" ? "medium" : "heavy";
+      return `<span class="pill ${className}">${escapeHtml(level)}</span>`;
+    }
+
+    function showPanel(panelId) {
+      document.querySelectorAll(".panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === panelId);
+      });
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.setAttribute("aria-selected", String(tab.dataset.tab === panelId));
+      });
+      if (panelId === "daily") renderDailyRecords();
+    }
+
+    function addStudent() {
+      const name = $("newStudentName").value.trim();
+      const form = $("newStudentForm").value;
+      if (!name || !form) {
+        alert("Sila masukkan nama murid dan pilih tingkatan.");
+        return;
+      }
+      const duplicate = database.students.some((student) =>
+        student.name.toLocaleLowerCase() === name.toLocaleLowerCase() && student.form === form
+      );
+      if (duplicate) {
+        alert("Nama murid ini sudah disenaraikan dalam tingkatan tersebut.");
+        return;
+      }
+
+      database.students.push({ id: makeId(), name, form });
+      if (saveDatabase()) {
+        $("newStudentName").value = "";
+        $("newStudentForm").value = "";
+        $("studentForm").hidden = true;
+      }
+    }
+
+    function updateStudentOptions() {
+      const selectedForm = $("recordForm").value;
+      const select = $("recordStudent");
+      const students = database.students
+        .filter((student) => student.form === selectedForm)
+        .sort((a, b) => a.name.localeCompare(b.name, "ms"));
+
+      select.innerHTML = '<option value="">Pilih nama murid</option>';
+      students.forEach((student) => {
+        const option = document.createElement("option");
+        option.value = student.id;
+        option.textContent = student.name;
+        select.appendChild(option);
+      });
+      if (!selectedForm) select.innerHTML = '<option value="">Pilih tingkatan dahulu</option>';
+    }
+
+    function addRecord() {
+      const date = $("recordDate").value;
+      const studentId = $("recordStudent").value;
+      const level = $("recordLevel").value;
+      const violation = $("recordViolation").value.trim();
+      const notes = $("recordNotes").value.trim();
+
+      if (!date || !studentId || !violation) {
+        alert("Sila lengkapkan tarikh, nama murid dan keterangan kesalahan.");
+        return;
+      }
+      if (!LEVELS.includes(level)) {
+        alert("Sila pilih tahap kesalahan yang sah.");
+        return;
+      }
+
+      database.records.push({
+        id: makeId(),
+        date,
+        studentId,
+        level,
+        violation,
+        notes,
+        createdAt: new Date().toISOString()
+      });
+
+      if (saveDatabase()) {
+        $("recordViolation").value = "";
+        $("recordNotes").value = "";
+        alert("Rekod percubaan berjaya disimpan pada peranti ini.");
+      }
+    }
+
+    function renderStudentRows() {
+      const students = [...database.students].sort((a, b) =>
+        Number(a.form) - Number(b.form) || a.name.localeCompare(b.name, "ms")
+      );
+      $("studentRows").innerHTML = students.length ? students.map((student) => {
+        const status = calculateStatus(student.id);
+        return `<tr>
+          <td><span class="student-name ${status.className}">${escapeHtml(student.name)}</span></td>
+          <td>Tingkatan ${escapeHtml(student.form)}</td>
+          <td>${status.total}</td>
+          <td>${escapeHtml(status.status)}</td>
+        </tr>`;
+      }).join("") : '<tr><td colspan="4" class="empty">Belum ada murid. Tekan “Tambah murid” untuk bermula.</td></tr>';
+    }
+
+    function renderDailyRecords() {
+      const date = $("dailyDate").value || localDateString();
+      const records = database.records
+        .filter((record) => record.date === date)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+      $("dailySummary").textContent = `${records.length} rekod pada ${date}.`;
+      $("dailyRows").innerHTML = records.length ? records.map((record) => {
+        const student = database.students.find((item) => item.id === record.studentId);
+        return `<tr>
+          <td>${escapeHtml(record.date)}</td>
+          <td>${escapeHtml(student ? student.name : "Murid tidak ditemui")}</td>
+          <td>${student ? `Tingkatan ${escapeHtml(student.form)}` : "-"}</td>
+          <td>${escapeHtml(record.violation)}</td>
+          <td>${levelBadge(record.level)}</td>
+          <td>${escapeHtml(record.notes || "-")}</td>
+        </tr>`;
+      }).join("") : '<tr><td colspan="6" class="empty">Tiada rekod pada tarikh ini.</td></tr>';
+    }
+
+    function renderOverallRecords() {
+      const students = [...database.students].sort((a, b) =>
+        Number(a.form) - Number(b.form) || a.name.localeCompare(b.name, "ms")
+      );
+
+      $("overallRows").innerHTML = students.length ? students.map((student) => {
+        const status = calculateStatus(student.id);
+        return `<tr>
+          <td><span class="student-name ${status.className}">${escapeHtml(student.name)}</span></td>
+          <td>${escapeHtml(student.form)}</td>
+          <td>${status.total}</td>
+          <td>${status.light}</td>
+          <td>${status.medium}</td>
+          <td>${status.heavy}</td>
+          <td>${escapeHtml(status.status)}</td>
+          <td><button class="button secondary" type="button" data-history-id="${escapeHtml(student.id)}">Lihat rekod</button></td>
+        </tr>`;
+      }).join("") : '<tr><td colspan="8" class="empty">Belum ada murid untuk dipaparkan.</td></tr>';
+    }
+
+    function showStudentHistory(studentId) {
+      const student = database.students.find((item) => item.id === studentId);
+      if (!student) return;
+      const status = calculateStatus(studentId);
+      const records = [...status.records].sort((a, b) => b.date.localeCompare(a.date));
+      const box = $("historyBox");
+      box.hidden = false;
+      box.innerHTML = `<h3>Sejarah rekod: ${escapeHtml(student.name)} · Tingkatan ${escapeHtml(student.form)}</h3>
+        <p>Jumlah rekod: <strong>${status.total}</strong> · Status tertinggi: <strong>${escapeHtml(status.status)}</strong></p>
+        ${records.length ? `<div class="table-wrap"><table>
+          <thead><tr><th>Tarikh</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead>
+          <tbody>${records.map((record) => `<tr>
+            <td>${escapeHtml(record.date)}</td>
+            <td>${escapeHtml(record.violation)}</td>
+            <td>${levelBadge(record.level)}</td>
+            <td>${escapeHtml(record.notes || "-")}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>` : '<p class="muted">Murid ini belum mempunyai rekod.</p>'}`;
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderDashboard() {
+      const today = localDateString();
+      $("metricStudents").textContent = database.students.length;
+      $("metricRecords").textContent = database.records.length;
+      $("metricToday").textContent = database.records.filter((record) => record.date === today).length;
+      $("metricFlagged").textContent = database.students.filter((student) => calculateStatus(student.id).total > 0).length;
+
+      const recent = [...database.records]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 5);
+
+      $("recentRecords").innerHTML = recent.length ? recent.map((record) => {
+        const student = database.students.find((item) => item.id === record.studentId);
+        return `<p><strong>${escapeHtml(student ? student.name : "Murid tidak ditemui")}</strong> · ${escapeHtml(record.violation)}<br>
+          <span class="muted">${escapeHtml(record.date)} · ${escapeHtml(record.level)}</span></p>`;
+      }).join("") : '<p class="muted">Belum ada rekod untuk dipaparkan.</p>';
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderStudentRows();
+      renderOverallRecords();
+      updateStudentOptions();
+      renderDailyRecords();
+    }
+
+    function initialize() {
+      loadDatabase();
+      $("recordDate").value = localDateString();
+      $("dailyDate").value = localDateString();
+
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => showPanel(tab.dataset.tab));
+      });
+      $("showStudentForm").addEventListener("click", () => { $("studentForm").hidden = false; });
+      $("cancelStudent").addEventListener("click", () => { $("studentForm").hidden = true; });
+      $("saveStudent").addEventListener("click", addStudent);
+      $("recordForm").addEventListener("change", updateStudentOptions);
+      $("saveRecord").addEventListener("click", addRecord);
+      $("dailyDate").addEventListener("change", renderDailyRecords);
+      $("overallRows").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-history-id]");
+        if (button) showStudentHistory(button.dataset.historyId);
+      });
+
+      renderAll();
+    }
+
+    initialize();
+  </script>
 </body>
 </html>
