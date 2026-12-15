@@ -154,6 +154,7 @@
         <div class="field-grid">
           <div><label for="newStudentName">Nama murid</label><input id="newStudentName" maxlength="100" autocomplete="off" placeholder="Masukkan nama murid"></div>
           <div><label for="newStudentForm">Tingkatan</label><select id="newStudentForm"><option value="">Pilih tingkatan</option><option value="1">Tingkatan 1</option><option value="2">Tingkatan 2</option><option value="3">Tingkatan 3</option><option value="4">Tingkatan 4</option><option value="5">Tingkatan 5</option></select></div>
+          <div><label for="newStudentClass">Kelas</label><select id="newStudentClass"><option value="">Pilih kelas</option><option value="Sigma">Sigma</option><option value="Miu">Miu</option><option value="Rho">Rho</option><option value="Pi">Pi</option><option value="Beta">Beta</option></select></div>
         </div>
         <button class="button" id="saveStudent" type="button">Simpan murid</button>
         <button class="button secondary" id="cancelStudent" type="button">Batal</button>
@@ -169,7 +170,8 @@
         <div class="field-grid">
           <div><label for="recordDate">Tarikh laporan</label><input type="date" id="recordDate"></div>
           <div><label for="recordForm">Tingkatan</label><select id="recordForm"><option value="">Pilih tingkatan</option><option value="1">Tingkatan 1</option><option value="2">Tingkatan 2</option><option value="3">Tingkatan 3</option><option value="4">Tingkatan 4</option><option value="5">Tingkatan 5</option></select></div>
-          <div><label for="recordStudent">Nama murid</label><select id="recordStudent"><option value="">Pilih tingkatan dahulu</option></select></div>
+          <div><label for="recordClass">Kelas</label><select id="recordClass"><option value="">Pilih tingkatan dahulu</option></select></div>
+          <div><label for="recordStudent">Nama murid</label><select id="recordStudent"><option value="">Pilih tingkatan dan kelas dahulu</option></select></div>
           <div><label for="recordLevel">Tahap kesalahan</label><select id="recordLevel"><option value="Ringan">Ringan</option><option value="Sederhana">Sederhana</option><option value="Berat">Berat</option></select></div>
         </div>
         <label for="recordViolation">Kesalahan yang dilakukan</label>
@@ -192,8 +194,11 @@
     </section>
 
     <section class="panel" id="overall" aria-labelledby="overall-title">
-      <h2 id="overall-title">Rekod Keseluruhan Murid</h2>
-      <p class="muted">Pilih nama murid melalui butang “Lihat rekod” untuk membuka sejarah kesalahannya.</p>
+      <div class="toolbar">
+        <h2 id="overall-title">Rekod Keseluruhan Murid</h2>
+        <div><label for="overallYear">Pilih tahun rekod</label><select id="overallYear"></select></div>
+      </div>
+      <p class="muted">Pilih nama murid melalui butang “Lihat rekod” untuk membuka sejarah kesalahannya bagi tahun yang dipilih.</p>
       <div class="table-wrap">
         <table><thead><tr><th>Nama murid</th><th>Tingkatan</th><th>Jumlah rekod</th><th>Ringan</th><th>Sederhana*</th><th>Berat*</th><th>Status tertinggi</th><th>Tindakan</th></tr></thead><tbody id="overallRows"></tbody></table>
       </div>
@@ -211,6 +216,7 @@
 
     const STORAGE_KEY = "sistem_disiplin_pengawas_demo_v2";
     const LEVELS = Object.freeze(["Ringan", "Sederhana", "Berat"]);
+    const CLASS_NAMES = Object.freeze(["Sigma", "Miu", "Rho", "Pi", "Beta"]);
     const $ = (id) => document.getElementById(id);
 
     let database = { students: [], records: [] };
@@ -265,8 +271,11 @@
       return database.records.filter((record) => record.studentId === studentId);
     }
 
-    function calculateStatus(studentId) {
-      const records = getStudentRecords(studentId);
+    function calculateStatus(studentId, year = null) {
+      const allRecords = getStudentRecords(studentId);
+      const records = year === null
+        ? allRecords
+        : allRecords.filter((record) => String(record.date || "").slice(0, 4) === String(year));
       const directLight = records.filter((record) => record.level === "Ringan").length;
       const directMedium = records.filter((record) => record.level === "Sederhana").length;
       const directHeavy = records.filter((record) => record.level === "Berat").length;
@@ -322,52 +331,90 @@
     function addStudent() {
       const name = $("newStudentName").value.trim();
       const form = $("newStudentForm").value;
-      if (!name || !form) {
-        alert("Sila masukkan nama murid dan pilih tingkatan.");
-        return;
-      }
-      const duplicate = database.students.some((student) =>
-        student.name.toLocaleLowerCase() === name.toLocaleLowerCase() && student.form === form
-      );
-      if (duplicate) {
-        alert("Nama murid ini sudah disenaraikan dalam tingkatan tersebut.");
+      const className = $("newStudentClass").value;
+      if (!name || !form || !CLASS_NAMES.includes(className)) {
+        alert("Sila masukkan nama murid serta pilih tingkatan dan kelas.");
         return;
       }
 
-      database.students.push({ id: makeId(), name, form });
+      const existing = database.students.find((student) =>
+        student.name.toLocaleLowerCase() === name.toLocaleLowerCase() && student.form === form
+      );
+      if (existing) {
+        if (!existing.className) {
+          existing.className = className;
+          if (saveDatabase()) {
+            $("newStudentName").value = "";
+            $("newStudentForm").value = "";
+            $("newStudentClass").value = "";
+            $("studentForm").hidden = true;
+            alert("Kelas murid lama berjaya dikemas kini. Rekod lamanya dikekalkan.");
+          }
+          return;
+        }
+        alert(existing.className === className
+          ? "Nama murid ini sudah disenaraikan dalam tingkatan dan kelas tersebut."
+          : `Nama murid ini sudah didaftarkan dalam kelas ${existing.className}.`);
+        return;
+      }
+
+      database.students.push({ id: makeId(), name, form, className });
       if (saveDatabase()) {
         $("newStudentName").value = "";
         $("newStudentForm").value = "";
+        $("newStudentClass").value = "";
         $("studentForm").hidden = true;
       }
     }
 
     function updateStudentOptions() {
       const selectedForm = $("recordForm").value;
-      const select = $("recordStudent");
+      const selectedClass = $("recordClass").value;
+      const classSelect = $("recordClass");
+      const studentSelect = $("recordStudent");
+
+      if (!selectedForm) {
+        classSelect.innerHTML = '<option value="">Pilih tingkatan dahulu</option>';
+        studentSelect.innerHTML = '<option value="">Pilih tingkatan dan kelas dahulu</option>';
+        return;
+      }
+
+      classSelect.innerHTML = '<option value="">Pilih kelas</option>' + CLASS_NAMES
+        .map((className) => `<option value="${className}">${className}</option>`).join("");
+      if (CLASS_NAMES.includes(selectedClass)) classSelect.value = selectedClass;
+
+      if (!classSelect.value) {
+        studentSelect.innerHTML = '<option value="">Pilih kelas dahulu</option>';
+        return;
+      }
+
       const students = database.students
-        .filter((student) => student.form === selectedForm)
+        .filter((student) => student.form === selectedForm && student.className === classSelect.value)
         .sort((a, b) => a.name.localeCompare(b.name, "ms"));
 
-      select.innerHTML = '<option value="">Pilih nama murid</option>';
+      studentSelect.innerHTML = '<option value="">Pilih nama murid</option>';
       students.forEach((student) => {
         const option = document.createElement("option");
         option.value = student.id;
         option.textContent = student.name;
-        select.appendChild(option);
+        studentSelect.appendChild(option);
       });
-      if (!selectedForm) select.innerHTML = '<option value="">Pilih tingkatan dahulu</option>';
+      if (!students.length) studentSelect.innerHTML = '<option value="">Tiada murid dalam kelas ini</option>';
     }
 
     function addRecord() {
       const date = $("recordDate").value;
       const studentId = $("recordStudent").value;
+      const selectedForm = $("recordForm").value;
+      const selectedClass = $("recordClass").value;
+      const selectedStudent = database.students.find((student) => student.id === studentId);
       const level = $("recordLevel").value;
       const violation = $("recordViolation").value.trim();
       const notes = $("recordNotes").value.trim();
 
-      if (!date || !studentId || !violation) {
-        alert("Sila lengkapkan tarikh, nama murid dan keterangan kesalahan.");
+      if (!date || !studentId || !violation || !selectedForm || !selectedClass ||
+          !selectedStudent || selectedStudent.form !== selectedForm || selectedStudent.className !== selectedClass) {
+        alert("Sila lengkapkan tarikh, tingkatan, kelas, nama murid dan keterangan kesalahan.");
         return;
       }
       if (!LEVELS.includes(level)) {
@@ -398,9 +445,12 @@
       );
       $("studentRows").innerHTML = students.length ? students.map((student) => {
         const status = calculateStatus(student.id);
+        const classLabel = student.className
+          ? `Tingkatan ${student.form} · ${student.className}`
+          : `Tingkatan ${student.form} · Kelas belum ditetapkan`;
         return `<tr>
           <td><span class="student-name ${status.className}">${escapeHtml(student.name)}</span></td>
-          <td>Tingkatan ${escapeHtml(student.form)}</td>
+          <td>${escapeHtml(classLabel)}</td>
           <td>${status.total}</td>
           <td>${escapeHtml(status.status)}</td>
         </tr>`;
@@ -419,7 +469,7 @@
         return `<tr>
           <td>${escapeHtml(record.date)}</td>
           <td>${escapeHtml(student ? student.name : "Murid tidak ditemui")}</td>
-          <td>${student ? `Tingkatan ${escapeHtml(student.form)}` : "-"}</td>
+          <td>${student ? escapeHtml(student.className ? `Tingkatan ${student.form} · ${student.className}` : `Tingkatan ${student.form} · Kelas belum ditetapkan`) : "-"}</td>
           <td>${escapeHtml(record.violation)}</td>
           <td>${levelBadge(record.level)}</td>
           <td>${escapeHtml(record.notes || "-")}</td>
@@ -427,16 +477,35 @@
       }).join("") : '<tr><td colspan="6" class="empty">Tiada rekod pada tarikh ini.</td></tr>';
     }
 
+    function updateOverallYearOptions() {
+      const select = $("overallYear");
+      const previousValue = select.value;
+      const years = [...new Set(database.records
+        .map((record) => String(record.date || "").slice(0, 4))
+        .filter((year) => /^\d{4}$/.test(year)))];
+      const currentYear = String(new Date().getFullYear());
+      if (!years.includes(currentYear)) years.push(currentYear);
+      years.sort((a, b) => Number(b) - Number(a));
+      select.innerHTML = years.map((year) => `<option value="${year}">${year}</option>`).join("");
+      select.value = years.includes(previousValue) ? previousValue : currentYear;
+      if (!select.value && years.length) select.value = years[0];
+    }
+
     function renderOverallRecords() {
+      updateOverallYearOptions();
+      const selectedYear = $("overallYear").value;
       const students = [...database.students].sort((a, b) =>
         Number(a.form) - Number(b.form) || a.name.localeCompare(b.name, "ms")
       );
 
       $("overallRows").innerHTML = students.length ? students.map((student) => {
-        const status = calculateStatus(student.id);
+        const status = calculateStatus(student.id, selectedYear);
+        const classLabel = student.className
+          ? `Tingkatan ${student.form} · ${student.className}`
+          : `Tingkatan ${student.form} · Kelas belum ditetapkan`;
         return `<tr>
           <td><span class="student-name ${status.className}">${escapeHtml(student.name)}</span></td>
-          <td>${escapeHtml(student.form)}</td>
+          <td>${escapeHtml(classLabel)}</td>
           <td>${status.total}</td>
           <td>${status.light}</td>
           <td>${status.medium}</td>
@@ -447,15 +516,16 @@
       }).join("") : '<tr><td colspan="8" class="empty">Belum ada murid untuk dipaparkan.</td></tr>';
     }
 
-    function showStudentHistory(studentId) {
+    function showStudentHistory(studentId, year) {
       const student = database.students.find((item) => item.id === studentId);
       if (!student) return;
-      const status = calculateStatus(studentId);
+      const status = calculateStatus(studentId, year);
       const records = [...status.records].sort((a, b) => b.date.localeCompare(a.date));
       const box = $("historyBox");
       box.hidden = false;
-      box.innerHTML = `<h3>Sejarah rekod: ${escapeHtml(student.name)} · Tingkatan ${escapeHtml(student.form)}</h3>
-        <p>Jumlah rekod: <strong>${status.total}</strong> · Status tertinggi: <strong>${escapeHtml(status.status)}</strong></p>
+      const classLabel = student.className ? student.className : "Kelas belum ditetapkan";
+      box.innerHTML = `<h3>Sejarah rekod ${escapeHtml(year)}: ${escapeHtml(student.name)} · Tingkatan ${escapeHtml(student.form)} · ${escapeHtml(classLabel)}</h3>
+        <p>Jumlah rekod bagi tahun ${escapeHtml(year)}: <strong>${status.total}</strong> · Status tertinggi: <strong>${escapeHtml(status.status)}</strong></p>
         ${records.length ? `<div class="table-wrap"><table>
           <thead><tr><th>Tarikh</th><th>Kesalahan</th><th>Tahap</th><th>Catatan</th></tr></thead>
           <tbody>${records.map((record) => `<tr>
@@ -505,12 +575,20 @@
       $("showStudentForm").addEventListener("click", () => { $("studentForm").hidden = false; });
       $("cancelStudent").addEventListener("click", () => { $("studentForm").hidden = true; });
       $("saveStudent").addEventListener("click", addStudent);
-      $("recordForm").addEventListener("change", updateStudentOptions);
+      $("recordForm").addEventListener("change", () => {
+        $("recordClass").value = "";
+        updateStudentOptions();
+      });
+      $("recordClass").addEventListener("change", updateStudentOptions);
       $("saveRecord").addEventListener("click", addRecord);
       $("dailyDate").addEventListener("change", renderDailyRecords);
+      $("overallYear").addEventListener("change", () => {
+        $("historyBox").hidden = true;
+        renderOverallRecords();
+      });
       $("overallRows").addEventListener("click", (event) => {
         const button = event.target.closest("[data-history-id]");
-        if (button) showStudentHistory(button.dataset.historyId);
+        if (button) showStudentHistory(button.dataset.historyId, $("overallYear").value);
       });
 
       renderAll();
