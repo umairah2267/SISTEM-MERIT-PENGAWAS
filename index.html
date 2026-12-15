@@ -137,7 +137,7 @@
     <section class="panel" id="students" aria-labelledby="students-title">
       <div class="toolbar">
         <h2 id="students-title">Senarai Murid</h2>
-        <button class="button" id="showStudentForm" type="button">+ Tambah murid</button>
+        <div><button class="button" id="showStudentForm" type="button">+ Tambah murid</button> <button class="button secondary" id="clearDemoData" type="button">Kosongkan semua data rekaan</button></div>
       </div>
       <div class="box student-form" id="studentForm" hidden>
         <h3>Tambah murid</h3>
@@ -280,6 +280,32 @@
         console.error("Ralat membaca Firestore:", error);
         alert("Tidak dapat membaca pangkalan data bersama. Sila semak peraturan Firestore.");
       });
+    }
+
+    function clearAllDemoData() {
+      if (!cloudReady || applyingCloudUpdate) {
+        alert("Pangkalan data sedang disambungkan. Sila tunggu sebentar dan cuba lagi.");
+        return;
+      }
+      const confirmed = confirm("AMARAN: Tindakan ini akan memadam SEMUA nama murid dan SEMUA rekod kesalahan daripada pangkalan data bersama. Perubahan turut berlaku pada semua peranti dan tidak boleh dipulihkan. Teruskan hanya jika SEMUA data ialah data rekaan ujian.");
+      if (!confirmed) return;
+      const secondCheck = prompt("Untuk mengesahkan pemadaman semua data rekaan, taip PADAM SEMUA:");
+      if (secondCheck !== "PADAM SEMUA") {
+        alert("Pengesahan tidak sepadan. Tiada data dipadam.");
+        return;
+      }
+      const emptyDatabase = { students: [], records: [], updatedAt: new Date().toISOString() };
+      setDoc(sharedDataRef, emptyDatabase)
+        .then(() => {
+          database = { students: [], records: [] };
+          $("historyBox").hidden = true;
+          renderAll();
+          alert("Semua nama dan rekod rekaan berjaya dikosongkan daripada pangkalan data bersama. Semua peranti akan menerima perubahan ini.");
+        })
+        .catch((error) => {
+          console.error("Ralat mengosongkan data rekaan:", error);
+          alert("Data tidak berjaya dipadam. Sila semak sambungan internet dan Firestore Rules.");
+        });
     }
 
     function getStudentRecords(studentId) {
@@ -603,6 +629,7 @@
         tab.addEventListener("click", () => showPanel(tab.dataset.tab));
       });
       $("showStudentForm").addEventListener("click", () => { $("studentForm").hidden = false; });
+      $("clearDemoData").addEventListener("click", clearAllDemoData);
       $("cancelStudent").addEventListener("click", () => { $("studentForm").hidden = true; });
       $("saveStudent").addEventListener("click", addStudent);
       $("recordForm").addEventListener("change", () => {
